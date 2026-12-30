@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVG moto de Matthieu, juin 2027</title>
+<meta name="claude:search" content="Outil de choix pour un week-end moto de juin 2027 en Périgord vert. Un tableau croise cinq locations Airbnb et quatre week-ends avec prix et disponibilités relevés, une carte des communes montre les logements et les activités autour, avec distances à vol d'oiseau.">
+<style>
+/* Plan : papier de carte et encre brune. Tableau en tête, carte, puis détail. */
+:root{
+  --bg:#f3efe6; --card:#fffdf8; --ink:#241f1a; --muted:#6b6258; --line:#ddd5c6;
+  --accent:#6a2e1f; --accent-ink:#fff6ee; --ok:#2f6b3f; --warn:#9a5a00; --bad:#9b2c2c;
+  --sea:#dfe9ea; --d24:#f6edd9; --d16:#eaeedd; --d87:#e6efe3; --d86:#eceae0; --d19:#efe6df;
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Public Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17130f; --card:#211b15; --ink:#f0e8dc; --muted:#a59a8b; --line:#3a3128;
+  --accent:#e0a37f; --accent-ink:#1b0f08; --ok:#7fc58f; --warn:#e3b05a; --bad:#e58a8a;
+  --sea:#1d2a2e; --d24:#2b2418; --d16:#232618; --d87:#1f271d; --d86:#25241c; --d19:#2a2119; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#17130f; --card:#211b15; --ink:#f0e8dc; --muted:#a59a8b; --line:#3a3128;
+  --accent:#e0a37f; --accent-ink:#1b0f08; --ok:#7fc58f; --warn:#e3b05a; --bad:#e58a8a;
+  --sea:#1d2a2e; --d24:#2b2418; --d16:#232618; --d87:#1f271d; --d86:#25241c; --d19:#2a2119; color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body)}
+</style>
+<script src="config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;600&display=swap">
+</head>
+<body>
+<style>
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:34px}
+h1{font:600 clamp(26px,5vw,38px)/1.15 var(--font-display);margin:0 0 6px;text-wrap:balance}
+h2{font:600 22px/1.2 var(--font-display);margin:0;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0;max-width:68ch}
+.sec{display:flex;flex-direction:column;gap:14px}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted)}
+.who button{width:36px;height:36px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.who output{font-weight:600;color:var(--ink);min-width:1.5em;text-align:center}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tablewrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:780px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+tr:last-child td{border-bottom:none}
+th{font-weight:600;background:var(--card)}
+th.wkh button{font:600 14px var(--font-body);color:var(--ink);background:none;border:none;cursor:pointer;padding:0;text-align:left;border-bottom:2px solid transparent}
+th.wkh button[aria-pressed="true"]{border-bottom-color:var(--accent);color:var(--accent)}
+td.lh b{display:block}
+td.lh small{color:var(--muted)}
+.cell{width:100%;text-align:left;font:inherit;background:none;border:1.5px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer;color:var(--ink)}
+.cell:hover{border-color:var(--accent)}
+.cell.on{background:var(--accent);color:var(--accent-ink)}
+.cell b{font-size:16px}
+.cell small{display:block;opacity:.85}
+.cell.no{color:var(--muted);cursor:default}
+.cell.no:hover{border-color:transparent}
+.cell.min{color:var(--warn)}
+td.col-on,th.col-on{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
+.mapwrap{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;position:relative}
+#map{width:100%;height:auto;aspect-ratio:772/750;max-height:78vh;display:block;border-radius:8px;background:var(--sea);touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+#map .com{stroke:var(--line);stroke-width:.6}
+#map text{font-family:var(--font-body);fill:var(--muted);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+#map .pin{cursor:pointer}
+#map .pin text{fill:var(--ink);font-weight:600}
+.zoom{position:absolute;right:20px;top:20px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:38px;height:38px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#mapinfo{font-size:14px;min-height:42px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.price{font:600 26px var(--font-display);font-variant-numeric:tabular-nums}
+.price small{font:400 13px var(--font-body);color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--muted)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag.bad{color:var(--bad);border-color:var(--bad)}
+.card ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.fiche{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.fiche summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.fr{display:flex;flex-direction:column;margin-top:8px}.fr b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cat{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-weight:600}.cat small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.okc{color:var(--ok)}.badc{color:var(--bad)}
+.fiche ul{margin:4px 0 0;padding-left:18px}
+.step{display:flex;flex-direction:column;gap:8px;margin:14px 0 6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{font:600 15px var(--font-body);padding:10px 16px;border-radius:99px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;text-align:left}
+.pill small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.stepinfo{margin:6px 0 10px;font-size:14px;color:var(--muted)}
+.gname,.gpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.gname input,.gpick select{font:inherit;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.gweeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.gw{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.gw b{display:block;margin-bottom:6px}
+.gw .opts{display:flex;gap:6px}
+.gw button{flex:1;font:600 13px var(--font-body);padding:7px 4px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.gw button[aria-pressed="true"].y{background:var(--ok);border-color:var(--ok);color:var(--accent-ink)}
+.gw button[aria-pressed="true"].m{background:var(--warn);border-color:var(--warn);color:var(--accent-ink)}
+.gw button[aria-pressed="true"].n{background:var(--bad);border-color:var(--bad);color:var(--accent-ink)}
+#gTable td,#gTable th{text-align:center;padding:6px 10px}#gTable td:first-child,#gTable th:first-child{text-align:left}
+#gTable tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+#gTable td.all{background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+.act-group li.poi{display:flex;flex-direction:column;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.act-group li.poi:last-child{border-bottom:none}
+.like{align-self:flex-start;font:600 13px var(--font-body);padding:5px 11px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.like[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.like[disabled]{opacity:.5;cursor:default}
+.who{font-size:12px;color:var(--muted)}
+main{counter-reset:st}
+.sec>h2{counter-increment:st;display:flex;align-items:center;gap:10px}
+.sec>h2::before{content:counter(st);flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 15px var(--font-body);display:inline-flex;align-items:center;justify-content:center}
+.bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:10px 0;border-bottom:1px solid var(--line);margin:-10px 0}
+.bar .lab{font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--accent);border-radius:99px;padding:5px 6px 5px 13px;font:600 14px var(--font-body);background:var(--card);color:var(--ink)}
+.chip.off{border-style:dashed;border-color:var(--line);color:var(--muted);padding:5px 13px;font-weight:400}
+.chip button{width:24px;height:24px;border-radius:50%;border:none;background:var(--accent);color:var(--accent-ink);font-size:14px;line-height:1;cursor:pointer}
+.acts{gap:20px!important;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))!important}
+.act-group{padding:18px 20px!important}
+.act-group h3{font:600 17px var(--font-display);margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.act-group ul{gap:18px!important}
+.act-group li{font-size:15px;line-height:1.45}
+.act-group li.poi{gap:6px!important;padding-bottom:18px!important}
+.act-group li b{font-size:15px}
+.dist{display:inline-block;margin-left:6px;font-size:12px;background:color-mix(in srgb,var(--accent) 12%,var(--card));border-radius:99px;padding:1px 9px}
+button.pick.on{background:transparent;color:var(--accent)}
+.card{gap:12px!important}
+.card.sel::after{content:"Logement choisi";align-self:flex-start;font-size:12px;font-weight:600;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:2px 10px;order:-1}
+.sub{color:var(--muted);font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+button.pick,a.btn{font:600 14px var(--font-body);padding:9px 14px;border-radius:8px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none;display:inline-block}
+a.btn{background:transparent;color:var(--accent)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.act-group{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.act-group ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.act-group li{font-size:14px}
+.act-group li span{color:var(--muted);display:block}
+.act-group li span.dist{display:inline;color:var(--accent)}
+.dist{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.empty{color:var(--muted);font-style:italic}
+footer{font-size:13px;color:var(--muted);max-width:80ch}
+</style>
+<main>
+  <header>
+    <h1>EVG moto de Matthieu, juin 2027</h1>
+    <p class="lead">Vendredi soir, samedi soir, retour dimanche. Le tableau donne le prix de chaque logement pour chaque week-end, relevé sur Airbnb le 30 décembre 2026 pour 8 voyageurs. Choisis d'abord un week-end avec les gros boutons, puis un logement libre : la carte, les logements et les activités se mettent à jour.</p>
+  </header>
+  <div class="bar" id="bar" aria-live="polite"></div>
+
+  <section class="sec" aria-labelledby="h-t">
+    <h2 id="h-t">Prix et disponibilités</h2>
+    <div class="who"><span>Participants</span>
+      <button id="minus" aria-label="Un participant de moins">−</button><output id="n" aria-live="polite">8</output><button id="plus" aria-label="Un participant de plus">+</button>
+      <span>pour le prix par personne</span></div>
+    <div class="step"><b>1. Choisis ton week-end</b><div class="pills" id="pills"></div></div>
+    <p class="stepinfo" id="stepinfo"></p>
+    <div class="tablewrap"><table id="matrix"></table></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-m">
+    <h2 id="h-m">Carte</h2>
+    <p class="lead" id="mapLead"></p>
+    <div class="mapwrap">
+      <svg id="map" viewBox="0 0 772 750" role="img" aria-label="Carte des communes du Périgord vert avec les logements et les activités"></svg>
+      <div class="zoom"><button id="zin" aria-label="Zoom avant">+</button><button id="zout" aria-label="Zoom arrière">−</button><button id="zfit" aria-label="Recentrer" title="Recentrer">◎</button></div>
+      <div class="legend" id="legend"></div>
+      <div id="mapinfo">Touche un logement ou une activité sur la carte.</div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-l">
+    <h2 id="h-l">Logements</h2>
+    <p class="lead" id="listLead"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-all">
+    <h2 id="h-all">Toutes les activités</h2>
+    <p class="lead" id="allLead">Les idées d'activités dans le Périgord vert, avec ce qui est confirmé ou pas. Touche « Ça me tente » pour voter.</p>
+    <div class="acts" id="allActs"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-a">
+    <h2 id="h-a">Autour du logement choisi : distances</h2>
+    <p class="lead" id="actLead"></p>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-g">
+    <h2 id="h-g">Ta réponse et celle du groupe</h2>
+    <p class="lead" id="gLead">Chargement des réponses du groupe…</p>
+    <div id="gMine" hidden>
+      <div class="gname"><label for="gName">Ton prénom</label><input id="gName" type="text" maxlength="30" autocomplete="off" placeholder="Ex. Pierre"></div>
+      <div class="gweeks" id="gWeeks"></div>
+      <div class="gpick"><label for="gPick">Ton logement préféré</label><select id="gPick"></select></div>
+    </div>
+    <div class="tablewrap"><table id="gTable"></table></div>
+    <p class="sub" id="gPicks"></p>
+  </section>
+
+  <footer>
+    Prix : total Airbnb pour 8 voyageurs et 2 nuits (vendredi et samedi), relevé le 30 décembre 2026, susceptible de changer. Le prix par personne divise ce total par le nombre choisi, à confirmer sur l'annonce. Fonds de carte : limites des communes (données ouvertes, dépôt france-geojson), simplifiées. Distances : à vol d'oiseau, à partir du centre des communes ; la route est plus longue (compte environ 1,3 fois, et le double de temps à moto avec les pauses). Photos des annonces : non disponibles ici, ouvre le lien Airbnb.
+  </footer>
+</main>
+
+<script>
+const WEEKENDS=[
+  {id:"04",label:"4 au 6 juin",in:"2027-06-04",out:"2027-06-06"},
+  {id:"11",label:"11 au 13 juin",in:"2027-06-11",out:"2027-06-13"},
+  {id:"18",label:"18 au 20 juin",in:"2027-06-18",out:"2027-06-20"},
+  {id:"25",label:"25 au 27 juin",in:"2027-06-25",out:"2027-06-27"}
+];
+/* d: prix total 8 voyageurs 2 nuits, ou "U" occupé, "M3" minimum 3 nuits, "?" non lu. Second champ : fin d'annulation gratuite */
+const L=[
+ {id:"busserolles",name:"Grande maison de famille avec piscine",town:"Busserolles",lon:0.642,lat:45.678,url:"https://www.airbnb.fr/rooms/42617192",
+  d:{"04":["U"],"11":["U"],"18":[633,"19 mai"],"25":[633,"26 mai"]},
+  rating:"4,81 (78 avis)",beds:"6 chambres, 6 lits doubles + 2 lits superposés",
+  tags:[["Marié : chambre à lui","ok"],["Piscine dans le verger, à 400 m","warn"],["Isolation à confirmer","warn"]],
+  pts:["Barbecue sur patio couvert, grande table","Salon avec cheminée, climatisation","Linge de lit non fourni (15 € le lit), ménage 80 € en option","Week-end : vendredi 16h à dimanche 16h","Un avis cite un week-end entre motards"],
+  acts:{
+   "Sur place":[["Salon avec cheminée","Repli en cas de pluie"]],
+   "Karting":[["Circuit Karting du Périgord, Teyjat","05 53 56 36 11. Pas de parking sur place d'après la fiche : à demander pour les motos.","teyjat"]],
+   "Eau et plein air":[["Étang de Saint-Estèphe","Baignade, laser game en plein air l'été (programme 2024)","stestephe"],["Coutellerie de Nontron","Visite libre et gratuite","nontron"]],
+   "S'il pleut":[["Grottes de Villars","Visite en intérieur","villars"],["Centre aquatique L'Ovive","Piscine couverte, Saint-Martial-de-Valette","ovive"]],
+   "Caviste":[["Cavistes à Nontron et alentours","Listés par commune, horaires non vérifiés","nontron"],["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
+  }},
+ {id:"saint-saud",name:"Maison 4 étoiles indépendante, luxe campagne",town:"Saint-Saud-Lacoussière",lon:0.84,lat:45.533,url:"https://www.airbnb.fr/rooms/1264568362560042880",
+  d:{"04":[1020,"30 mai"],"11":[1020,"6 juin"],"18":["U"],"25":[1020,"20 juin"]},
+  rating:"5,0 (20 avis)",beds:"5 chambres, 3 lits 160 + 2 lits 140, 2 canapés-lits",
+  tags:[["Marié : chambre à lui","ok"],["Très isolée : 4 ha de forêt","ok"],["Pas de fêtes ni de soirées","bad"]],
+  pts:["Piscine chauffée couverte 10×5 m et jacuzzi 6 places","Plancha à gaz, terrasse pour 12","Ping-pong, boulodrome, linge fourni","Verre interdit près de la piscine","Juillet-août : à la semaine"],
+  acts:{
+   "Sur place":[["Jacuzzi, ping-pong, boulodrome","Deux salons dont un de 25 m² à l'étage"]],
+   "Karting":[["Karting de Teyjat","Pas de parking sur place d'après la fiche officielle","teyjat","30 min selon l'annonce"]],
+   "Eau et plein air":[["Grand étang (ski nautique, wakeboard)","","","5 min selon l'annonce"],["Accrobranche, étang des Nouailles","","","14 min selon l'annonce"],["Centre équestre d'Augignac","","","15 min selon l'annonce"],["Brantôme, abbaye troglodytique","Balade en ville","brantome","30 min selon l'annonce"]],
+   "S'il pleut":[["Grottes de Villars","","villars","22 min selon l'annonce"],["Coutellerie de Nontron","Visite gratuite","nontron","15 min selon l'annonce"]],
+   "Caviste":[["Commerces du village","","","2 km selon l'annonce"],["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
+  }},
+ {id:"brassac",name:"Ferme et chalet, piscine et sauna",town:"Grand-Brassac",lon:0.487,lat:45.30,url:"https://www.airbnb.fr/rooms/1256501705900055007",
+  d:{"04":["U"],"11":["U"],"18":["U"],"25":[747,"26 mai"]},
+  rating:"4,8 (20 avis)",beds:"6 chambres : ferme (2 king + 2 chambres lits simples) et chalet",
+  tags:[["Marié : chambre à lui","ok"],["Pas de voisins, 10 acres","ok"],["Hôtes sur place","warn"]],
+  pts:["Piscine chauffée (mai à octobre), sauna","Barbecue sur deux terrasses","Billard, ping-pong, tyrolienne","Un avis à 3 étoiles parmi 20"],
+  acts:{
+   "Sur place":[["Billard, ping-pong, sauna","Repli en cas de pluie"],["Tyrolienne et sentiers VTT","Sur le terrain"]],
+   "Karting":[["Karting de Teyjat","","teyjat"]],
+   "Eau et plein air":[["Brantôme, abbaye troglodytique","","brantome"]],
+   "S'il pleut":[["Château de Bourdeilles","Escape game et réalité virtuelle selon la fiche","bourdeilles"],["Grottes de Villars","Peintures préhistoriques","villars"]],
+   "Caviste":[["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
+  }},
+ {id:"yrieix",name:"L'escapade heureuse",town:"Saint-Yrieix-sur-Charente",lon:0.125,lat:45.681,url:"https://www.airbnb.fr/rooms/1558550059773629388",plan:true,
+  d:{"04":["U"],"11":[466,"10 juin"],"18":[464,"17 juin"],"25":[470,"24 juin"]},
+  rating:"4,85 (20 avis)",beds:"5 chambres",
+  tags:[["Plan B","warn"],["Zone résidentielle près d'Angoulême","bad"],["Piscine non clôturée","warn"]],
+  pts:["Terrasse couverte, piscine non chauffée","Pas isolé : voisinage proche","Prix barrés par Airbnb : 509, 521 et 532 € avant promotion"],
+  acts:{"Sur place":[["Terrasse couverte","Repli partiel"]]}}
+];
+
+const FICHE={
+ busserolles:{host:"Olivier, Superhôte depuis 7 ans (annonce professionnelle)",cats:[4.4,4.8,4.9,4.9,4.7,4.8],
+  couchage:"14 couchages : 6 chambres avec chacune 1 lit double 140 (couette 220×240), plus 2 lits superposés dans une chambre. 3 chambres au rez-de-chaussée, 3 mansardées à l'étage.",
+  sdb:"3 salles de bain ou d'eau, 2 WC, baignoire",
+  piscine:"Privée, dans le verger à 400 m de la maison (WC sur place), de juin à fin septembre",
+  exterieur:"Patio en partie couvert, grande table, chaises longues, barbecue avec ustensiles. Aire de jeux en bois.",
+  interieur:"Grand salon avec cheminée (insert à pellets), bar ouvert sur la cuisine, PAC et clim, TV, Wifi, lave-linge, 2 frigos, lave-vaisselle, four, plaques à induction, congélateur",
+  regles:"Max 14 voyageurs, 2 animaux, aucune règle « pas de fête » dans le règlement. Week-end du vendredi 16h au dimanche 16h, juillet-août à la semaine.",
+  horaires:"Arrivée 16h-20h, départ avant 10h, boîte à clé",
+  frais:"Linge de lit non fourni (15 € le lit, ou draps et serviettes en location), ménage 80 € en option (sinon à faire soi-même, liste dans l'annonce)",
+  annul:"Gratuite jusqu'au 19 mai, 50 % des nuits jusqu'au 11 juin, puis rien",
+  isolation:"Maison de village en pierre, voisinage non précisé. Proche de Busserolles (2 km). Calme cité dans 8 avis. Un avis mentionne un week-end entre motards.",
+  plus:["Pas d'interdiction de fêtes dans le règlement","Superhôte très réactif, avis récents excellents","6 vraies chambres doubles : marié seul sans problème","Prix le plus bas des trois isolées (633 €, soit 79 € par personne à 8)"],
+  moins:["Propreté notée 4,4, la plus basse","Piscine à 400 m : on y va à pied ou en voiture","Linge de lit en supplément","Pas de détecteur de monoxyde de carbone","Pas de sèche-linge"],
+  questions:["Distance réelle des voisins, bruit de moto OK le soir ?","Place pour garer 4 à 8 motos","Piscine ouverte début juin ?","Drap : location groupée pour 8 lits"]},
+ "saint-saud":{host:"Cathy, Superhôte depuis 2 ans",cats:[4.9,5.0,5.0,5.0,5.0,4.9],
+  couchage:"5 chambres (3 lits queen 160, 2 lits doubles 140) et 2 canapés convertibles au salon. Une chambre au sous-sol avec jacuzzi privé, une au rez-de-chaussée, trois à l'étage. Aucune chambre mitoyenne.",
+  sdb:"4 salles de bain, 4 WC, 1 jacuzzi dans une chambre",
+  piscine:"Privée, chauffée, couverte, sel, 10×5 m, profondeur 1,10 à 1,60 m, ouverte du 1er mai au 15 septembre. Jacuzzi 6 places abrité. Alarme et abri coulissant.",
+  exterieur:"Terrasse avec table pour 12 et store banne, barbecue/plancha à gaz, coin détente abrité avec table pour 8, boulodrome 12×4, ping-pong, recharge véhicule électrique. 4 ha avec rivière.",
+  interieur:"2 salons (un de 25 m² à l'étage), cheminée à gaz, bureau fermé, cuisine équipée (lave-vaisselle, 2 frigos, robot cuiseur), buanderie lave et sèche-linge, climatisation par zones, Wifi, rénovée en 2024, 270 m²",
+  regles:"Max 12 voyageurs, 2 animaux sur demande, non fumeur, PAS DE FÊTE NI DE SOIRÉE, verre interdit autour de la piscine. Réservation soumise à l'accord de l'hôte (24 h). Juillet-août à la semaine.",
+  horaires:"Arrivée 14h-18h, départ avant 11h, remise des clés par la propriétaire",
+  frais:"Linge de lit, de bain et torchons fournis, savon et shampoing fournis",
+  annul:"Gratuite jusqu'au 20 juin (pour 25-27 juin), puis 50 % des nuits sauf la première jusqu'au 25 juin",
+  isolation:"4 ha, forêt et rivière, « sans vis-à-vis ni nuisances sonores » selon l'annonce. Commerces à 4 min. Isolation la plus crédible des cinq.",
+  plus:["Isolée et très bien notée (5,0 sur 5 en emplacement)","Piscine couverte chauffée + jacuzzi : marche même s'il pleut","Linge fourni, cuisine très complète","Plancha, terrasse 12, boulodrome, ping-pong"],
+  moins:["Le plus cher : 1 020 €, soit 128 € par personne à 8","« Pas de fête ni de soirée » : risque pour un EVG","Pas de détecteur de monoxyde de carbone annoncé","Accord de l'hôte nécessaire"],
+  questions:["Un EVG calme (barbecue, piscine, motos) est-il accepté ?","Bruit de moto à l'arrivée le vendredi","Arrivée tardive après 18h","Nombre exact de couchages réels pour 8"]},
+ brassac:{host:"Lizette, Superhôte depuis 11 ans (annonce professionnelle), les hôtes habitent sur place",cats:[4.8,4.8,5.0,4.9,4.9,4.8],
+  couchage:"6 chambres : ferme (lit king à baldaquin, lit king, 2 chambres à 2 lits simples) et chalet attenant (1 king, 1 chambre à 2 lits simples). 2 chambres de la ferme à l'étage.",
+  sdb:"Ferme : 2 salles de bain au rez-de-chaussée. Chalet : 1 douche. 3 en tout.",
+  piscine:"Privée, chauffée de mai à octobre. Sauna (toute l'année).",
+  exterieur:"Deux terrasses avec barbecue, jardin clôturé, table de billard, tyrolienne dans les bois, ping-pong, badminton, trampoline, vélos. 10 acres.",
+  interieur:"Poêle à bois, salon ouvert, repas pour 12, TV chaînes françaises et britanniques, poutres de chêne, détecteur de monoxyde de carbone installé",
+  regles:"Max 12 voyageurs, 2 animaux, non fumeur, pas de fête ni de soirée, seuls les voyageurs inscrits utilisent les installations. Juillet-août à la semaine. Les hôtes ont 2 chiens, des chats et des chevaux.",
+  horaires:"Arrivée 16h-22h, départ avant 10h, arrivée autonome",
+  frais:"Linge de lit non précisé dans l'annonce, ménage non précisé : à demander",
+  annul:"Gratuite jusqu'au 26 mai, 50 % des nuits jusqu'au 18 juin, puis rien",
+  isolation:"« Pas de voisins » dans l'annonce, mais les hôtes vivent sur place : à voir pour les motos et le bruit.",
+  plus:["Le plus de jeux : billard, sauna, tyrolienne","Prix intermédiaire : 747 €, soit 93 € par personne à 8","Détecteur de CO présent","Chalet séparé : on peut isoler le marié et les couche-tard"],
+  moins:["Règle « pas de fête ni de soirée »","Hôtes sur place","Libre seulement le 25-27 juin","Seulement 2 salles de bain en ferme","Hôtes anglophones : annonce traduite"],
+  questions:["Hôtes sur place : tolérance au bruit en soirée ?","Linge de lit et ménage inclus ?","Où garer les motos ?","Chalet et ferme : combien de couchages chacun ?"]},
+ yrieix:{host:"Nino, Superhôte depuis 1 an",cats:[4.7,4.8,4.8,4.9,4.8,4.8],
+  couchage:"5 chambres de plain-pied. Max 10 voyageurs. Répartition des lits non lue.",
+  sdb:"2 pièces d'eau (douches)",
+  piscine:"Non chauffée, non sécurisée. Hôte décline toute responsabilité.",
+  exterieur:"Grande terrasse couverte sur jardin et piscine, aire de jeux intérieure et extérieure, pique-nique. Barbecue non cité : à vérifier.",
+  interieur:"Cuisine ouverte sur salon, lave-vaisselle, four, lave-linge, TV avec streaming. Linge de lit et serviettes fournis. Deux caméras extérieures (portail et terrasse).",
+  regles:"Max 10 voyageurs, 1 animal, non fumeur. Pas de règle sur les fêtes dans le règlement.",
+  horaires:"Arrivée à partir de 15h, départ avant 12h, boîte à clé",
+  frais:"Linge de lit et serviettes fournis",
+  annul:"Gratuite jusqu'à la veille 15h (pour le 11 juin), puis toutes les nuits sauf la première",
+  isolation:"Zone résidentielle près d'Angoulême : voisinage proche, risque pour le bruit des motos.",
+  plus:["Le moins cher : 464 à 470 €, soit environ 58 € par personne","Libre trois week-ends sur quatre","Départ à midi, arrivée tardive facile","Plain-pied"],
+  moins:["Pas isolé","Piscine non chauffée et non sécurisée","Seulement 2 salles d'eau","Barbecue non confirmé","Caméras extérieures"],
+  questions:["Barbecue disponible ?","Voisins et bruit en soirée","Piscine : température début juin ?"]}
+};
+const CATN=["Propreté","Précision","Arrivée","Communication","Emplacement","Qualité-prix"];
+const POIS={
+ teyjat:{n:"Circuit Karting du Périgord, Teyjat",lat:45.591,lon:0.579,cat:"Karting",note:"05 53 56 36 11. Pas de parking sur place d'après la fiche."},
+ nontron:{n:"Nontron",lat:45.533,lon:0.677,cat:"Visite",note:"Coutellerie (visite libre et gratuite) et cavistes."},
+ brantome:{n:"Brantôme",lat:45.362,lon:0.634,cat:"Visite",note:"Abbaye troglodytique, balade au bord de la Dronne, Cave Julien de Savignac."},
+ villars:{n:"Grottes de Villars",lat:45.423,lon:0.768,cat:"S'il pleut",note:"Visite en intérieur, peintures préhistoriques."},
+ bourdeilles:{n:"Château de Bourdeilles",lat:45.321,lon:0.579,cat:"S'il pleut",note:"Escape game et réalité virtuelle selon la fiche."},
+ stestephe:{n:"Étang de Saint-Estèphe",lat:45.608,lon:0.659,cat:"Baignade",note:"Baignade, laser game en plein air l'été (programme 2024)."},
+ ovive:{n:"Centre aquatique L'Ovive",lat:45.513,lon:0.632,cat:"S'il pleut",note:"Piscine couverte, Saint-Martial-de-Valette."},
+ berlandie:{n:"Truffière La Berlandie, Coulaures",lat:45.302,lon:0.97,cat:"Truffe",note:"Visites guidées toute l'année sur rendez-vous, dégustation payante. Cavage surtout en hiver : à appeler pour juin.",always:true},
+ cave:{n:"Caves de Brantôme (Cave Julien de Savignac)",lat:45.350,lon:0.648,cat:"Caviste",note:"Dégustation. Autres cavistes à Nontron, Thiviers et Mareuil (horaires non vérifiés)."},
+ perigueux:{n:"Périgueux : laser game et bowling",lat:45.194,lon:0.709,cat:"S'il pleut",note:"No Limit Laser Game à Boulazac, Snook Bowl Palace. Plus loin, à confirmer."},
+ sorges:{n:"Écomusée de la Truffe, Sorges",lat:45.294,lon:0.852,cat:"Truffe",note:"05 53 05 90 11. Visites guidées avec dégustation seulement de juillet à août.",always:true}
+};
+const CAT={"Karting":"#c0392b","Visite":"#8a6a2f","S'il pleut":"#2e6f9e","Baignade":"#1f8a8a","Caviste":"#7b3f61","Truffe":"#5a3a22"};
+const TRUFFE=[["Pas de truffe noire en juin","La truffe d'été (mai à août) est moins parfumée : à dire à Matthieu avant."],
+ ["Truffière La Berlandie, Coulaures","Visites toute l'année sur rendez-vous. Cavage surtout en hiver : à appeler pour juin.","berlandie"],
+ ["Écomusée de la Truffe, Sorges","Visites guidées avec dégustation de juillet à août seulement.","sorges"],
+ ["Cavage d'été à Saint-Cyprien","Mardis et mercredis de juillet-août, en Périgord noir : trop loin et pas en juin."]];
+const POITIERS={lat:46.5802,lon:0.3404};
+const S={we:null,sel:null,n:8};
+const $=i=>document.getElementById(i);
+const eur=v=>v.toLocaleString("fr-FR")+" €";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const km=(a,b)=>{const r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const kmTxt=(a,b)=>"à vol d'oiseau "+Math.round(km(a,b))+" km";
+const LAT1=45.80,LON0=0.05,KK=1000,CS=Math.cos(45.4*Math.PI/180);
+const PX=lon=>(lon-LON0)*CS*KK, PY=lat=>(LAT1-lat)*KK;
+const lst=id=>L.find(x=>x.id===id), wk=id=>WEEKENDS.find(x=>x.id===id);
+const price=(l,w)=>{const v=l.d[w][0];return typeof v==="number"?v:null};
+const link=l=>{const w=wk(S.we);return l.url+(w?`?check_in=${w.in}&check_out=${w.out}&adults=${S.n}`:"")};
+const roadKm=l=>Math.round(km(POITIERS,l)*1.3);
+
+function renderMatrix(){
+  const head=`<thead><tr><th>Logement</th>${WEEKENDS.map(w=>`<th class="wkh ${S.we===w.id?"col-on":""}"><button data-we="${w.id}" aria-pressed="${S.we===w.id}">${w.label}</button></th>`).join("")}</tr></thead>`;
+  const rows=L.map(l=>{
+    const cells=WEEKENDS.map(w=>{
+      const v=l.d[w.id][0],on=S.sel===l.id&&S.we===w.id,col=S.we===w.id?"col-on":"";
+      if(typeof v==="number")return `<td class="${col}"><button class="cell ${on?"on":""}" data-l="${l.id}" data-w="${w.id}"><b>${eur(v)}</b><small>${eur(Math.round(v/S.n))} par personne</small></button></td>`;
+      const txt={U:"Occupé",M3:"3 nuits minimum","?":"Non lu, à vérifier"}[v];
+      return `<td class="${col}"><span class="cell no ${v==="M3"?"min":""}" style="display:block">${txt}</span></td>`;
+    }).join("");
+    return `<tr><td class="lh"><b>${esc(l.town)}${l.plan?" (plan B)":""}</b><small>${esc(l.name)}<br>${esc(l.rating)} · route estimée ${roadKm(l)} km de Poitiers</small></td>${cells}</tr>`}).join("");
+  $("pills").innerHTML=WEEKENDS.map(w=>{const nf=L.filter(l=>price(l,w.id)!==null).length;return `<button class="pill" data-we="${w.id}" aria-pressed="${S.we===w.id}">${w.label}<small>${nf} logement${nf>1?"s":""} libre${nf>1?"s":""}</small></button>`}).join("");
+  const sl=lst(S.sel);
+  $("stepinfo").textContent=!S.we?"Aucun week-end choisi : touche un des boutons ci-dessus.":(sl&&price(sl,S.we)!==null?`Week-end du ${wk(S.we).label}, logement choisi : ${sl.town}. Descends pour voir la carte, la fiche et les activités.`:`Week-end du ${wk(S.we).label}. 2. Maintenant touche un prix dans la colonne en couleur (ou un point plein sur la carte) pour choisir ton logement.`);
+  $("matrix").innerHTML=head+`<tbody>${rows}</tbody>`;
+}
+
+
+function fiche(l){
+  const f=FICHE[l.id]; if(!f)return "";
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
+  const row=(k,v)=>`<div class="fr"><b>${k}</b><span>${esc(v)}</span></div>`;
+  const cats=f.cats.map((v,i)=>`<span class="cat"><small>${CATN[i]}</small>${String(v).replace(".",",")}</span>`).join("");
+  return `<details class="fiche"><summary>Fiche complète</summary>
+   <div class="cats">${cats}</div>
+   ${row("Hôte",f.host)}${row("Couchage",f.couchage)}${row("Salles de bain",f.sdb)}${row("Piscine",f.piscine)}${row("Extérieur",f.exterieur)}${row("Intérieur",f.interieur)}${row("Règles",f.regles)}${row("Horaires",f.horaires)}${row("Linge et ménage",f.frais)}${row("Annulation",f.annul)}${row("Isolation",f.isolation)}
+   <div class="pc"><div><b class="okc">Points forts</b><ul>${li(f.plus)}</ul></div><div><b class="badc">Points faibles</b><ul>${li(f.moins)}</ul></div></div>
+   <div><b>À demander à l'hôte</b><ul>${li(f.questions)}</ul></div></details>`;
+}
+function card(l){
+  const p=price(l,S.we),c=l.d[S.we][1];
+  const tags=l.tags.map(t=>`<span class="tag ${t[1]}">${esc(t[0])}</span>`).join("");
+  const pts=l.pts.map(x=>`<li>${esc(x)}</li>`).join("");
+  return `<article class="card ${S.sel===l.id?"sel":""}">
+   <div><h3>${esc(l.name)}</h3><div class="sub">${esc(l.town)} · ${esc(l.rating)}</div></div>
+   <div class="price">${eur(p)}<small> au total · ${eur(Math.round(p/S.n))} par personne</small></div>
+   <div class="sub">Annulation gratuite jusqu'au ${esc(c)}. Route estimée ${roadKm(l)} km (${Math.round(km(POITIERS,l))} km à vol d'oiseau).</div>
+   <div class="tags">${tags}</div><div style="font-size:14px">${esc(l.beds)}</div><ul>${pts}</ul>${fiche(l)}
+   <div class="btns"><button class="like fav" data-fav="${l.id}" aria-pressed="${FAV.pick===l.id}" ${FAV.on?"":"disabled"}>${FAV.pick===l.id?"Mon préféré ✓":"C'est mon préféré"}${FAV.count[l.id]?" · "+FAV.count[l.id]:""}</button><button class="pick ${S.sel===l.id?"on":""}" data-pick="${l.id}">${S.sel===l.id?"Retirer ce choix":"Choisir ce logement"}</button><a class="btn" href="${link(l)}" target="_blank" rel="noopener">Ouvrir sur Airbnb</a></div></article>`;
+}
+function renderCards(){
+  const lead=$("listLead"),box=$("cards");
+  if(!S.we){lead.textContent="Choisis un week-end dans l'en-tête du tableau pour voir les logements libres.";box.innerHTML="";return}
+  const w=wk(S.we);
+  const ok=L.filter(l=>price(l,S.we)!==null).sort((a,b)=>(a.plan?1:0)-(b.plan?1:0)||price(a,S.we)-price(b,S.we));
+  const ko=L.filter(l=>price(l,S.we)===null);
+  const good=ok.filter(l=>!l.plan).length,pb=ok.length-good;
+  lead.textContent=`${w.label} : ${good} logement${good>1?"s":""} isolé${good>1?"s":""} libre${good>1?"s":""}${pb?" et "+pb+" plan"+(pb>1?"s":"")+" B":""}. Pas libres en 2 nuits : ${ko.map(l=>l.town).join(", ")||"aucun"}.`;
+  box.innerHTML=ok.map(card).join("");
+}
+
+
+const FAV={on:false,pick:"",count:{}};
+const ACTV={on:false,mine:{},who:{}};
+function renderAllActs(){
+  const cats={};Object.entries(POIS).forEach(([k,p])=>{(cats[p.cat]=cats[p.cat]||[]).push([k,p])});
+  const order=["Karting","S'il pleut","Baignade","Caviste","Visite","Truffe"];
+  const l=lst(S.sel);
+  const items=a=>a.map(([k,p])=>{const w=ACTV.who[k]||[];
+    const d=l?`<span class="dist">${kmTxt(l,p)}</span>`:"";
+    return `<li class="poi"><b>${esc(p.n)}</b> ${d}<span>${esc(p.note)}</span><button class="like" data-like="${k}" aria-pressed="${!!ACTV.mine[k]}" ${ACTV.on?"":"disabled"}>${ACTV.mine[k]?"Ça me tente ✓":"Ça me tente"}${w.length?" · "+w.length:""}</button>${w.length?`<span class="who">${esc(w.join(", "))}</span>`:""}</li>`}).join("");
+  const titles={"S'il pleut":"S'il pleut (en intérieur)","Baignade":"Baignade et plein air","Visite":"Visites","Truffe":"Truffe","Karting":"Karting","Caviste":"Cave et dégustation"};
+  $("allActs").innerHTML=order.filter(c=>cats[c]).map(c=>`<div class="act-group"><h3>${esc(titles[c]||c)}</h3><ul>${items(cats[c])}</ul></div>`).join("")+`<div class="act-group"><h3>Truffe en juin : à savoir</h3><ul>${TRUFFE.filter(x=>!x[2]).filter(x=>!/Cavage/.test(x[0])).map(x=>`<li class="poi"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join("")}<li class="poi"><b>Cavage d'été à Saint-Cyprien</b><span>Mardis et mercredis de juillet-août, en Périgord noir : trop loin et pas en juin.</span></li></ul></div>`;
+}
+function renderActs(){
+  const l=lst(S.sel),lead=$("actLead"),box=$("acts");
+  if(!l){lead.textContent="Choisis un logement dans le tableau pour voir les activités autour, avec la distance.";box.innerHTML="";return}
+  lead.textContent=`${l.name}, ${l.town}. Distances à vol d'oiseau depuis le logement, sauf mention de l'annonce.`;
+  const li=i=>{const p=i[2]?POIS[i[2]]:null;
+    const d=i[3]?`<span class="dist">${esc(i[3])}</span>`:p?`<span class="dist">${kmTxt(l,p)}</span>`:"";
+    return `<li><b>${esc(i[0])}</b> ${d}${i[1]?`<span>${esc(i[1])}</span>`:""}</li>`};
+  const g=(t,items)=>`<div class="act-group"><h3>${esc(t)}</h3><ul>${items.map(li).join("")}</ul></div>`;
+  box.innerHTML=Object.entries(l.acts).map(([k,v])=>g(k,v)).join("")+g("Truffe en juin",TRUFFE);
+}
+
+/* ---- carte ---- */
+let MAP=null,VB={x:0,y:0,w:772,h:750};
+const FULL={x:0,y:0,w:772,h:750};
+function setVB(){$("map").setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);drawOverlay()}
+function fitTo(pts){
+  if(!pts.length){VB={...FULL};return setVB()}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const pad=70,x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  let w=Math.max(x1-x0,260),h=w*750/772;if(y1-y0>h){h=y1-y0;w=h*772/750}
+  VB={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};setVB();
+}
+function drawBase(){
+  const col={24:"var(--d24)",16:"var(--d16)",87:"var(--d87)",86:"var(--d86)",19:"var(--d19)"};
+  $("base").innerHTML=MAP.communes.map(c=>`<path class="com" fill="${col[c.d]||"var(--d24)"}" d="${c.p}"><title>${esc(c.n)}</title></path>`).join("");
+}
+function drawOverlay(){
+  if(!MAP)return;
+  const u=VB.w/772,fs=12*u;
+  let o="";
+  [["DORDOGNE",0.78,45.2],["CHARENTE",0.22,45.4],["HAUTE-VIENNE",0.98,45.74]].forEach(t=>{o+=`<text x="${PX(t[1])}" y="${PY(t[2])}" text-anchor="middle" style="font-size:${22*u}px;letter-spacing:${4*u}px;opacity:.35;stroke-width:0">${t[0]}</text>`});
+  ["Nontron","Brantôme en Périgord","Périgueux","Angoulême","Mareuil en Périgord","Thiviers","Piégut-Pluviers"].forEach(n=>{
+    const c=MAP.communes.find(x=>x.n===n);if(!c)return;
+    o+=`<circle cx="${c.c[0]}" cy="${c.c[1]}" r="${3*u}" fill="var(--muted)"/><text x="${c.c[0]+6*u}" y="${c.c[1]+4*u}" style="font-size:${fs}px">${esc(n.replace(" en Périgord",""))}</text>`});
+  const sel=lst(S.sel),keys=new Set();
+  if(sel){Object.values(sel.acts).flat().forEach(i=>i[2]&&keys.add(i[2]))}
+  const linked=new Set(keys);
+  Object.keys(POIS).forEach(k=>keys.add(k));
+  if(sel)linked.forEach(k=>{const p=POIS[k];if(p.always)return;o+=`<line x1="${PX(sel.lon)}" y1="${PY(sel.lat)}" x2="${PX(p.lon)}" y2="${PY(p.lat)}" stroke="${CAT[p.cat]}" stroke-width="${1.6*u}" stroke-dasharray="${6*u} ${5*u}" opacity=".6"/>`});
+  keys.forEach(k=>{const p=POIS[k],x=PX(p.lon),y=PY(p.lat),s=7*u;
+    o+=`<g class="pin" data-poi="${k}" tabindex="0" role="button" aria-label="${esc(p.n)}"><rect x="${x-s}" y="${y-s}" width="${2*s}" height="${2*s}" rx="${2*u}" fill="${CAT[p.cat]}" stroke="var(--card)" stroke-width="${1.5*u}"/><text x="${x+11*u}" y="${y+4*u}" style="font-size:${fs}px">${esc(p.n.split(",")[0])}</text></g>`});
+  L.forEach(l=>{const x=PX(l.lon),y=PY(l.lat),isSel=S.sel===l.id,pr=S.we?price(l,S.we):null;
+    const free=S.we?pr!==null:true;
+    o+=`<g class="pin" data-lid="${l.id}" tabindex="0" role="button" aria-label="${esc(l.name+", "+l.town)}">`+
+      (isSel?`<circle cx="${x}" cy="${y}" r="${21*u}" fill="none" stroke="var(--accent)" stroke-width="${3*u}"/>`:"")+
+      `<circle cx="${x}" cy="${y}" r="${11*u}" fill="${free?"var(--accent)":"var(--card)"}" stroke="${free?"var(--card)":"var(--muted)"}" stroke-width="${2.5*u}"/>`+
+      `<text x="${x+16*u}" y="${y-9*u}" style="font-size:${13*u}px">${esc(l.town)}${S.we&&pr!==null?" · "+eur(pr):""}</text></g>`});
+  o+=`<text x="${VB.x+VB.w/2}" y="${VB.y+18*u}" text-anchor="middle" style="font-size:${fs}px">↑ Poitiers, environ ${Math.round(km(POITIERS,{lat:45.55,lon:0.34}))} km plus au nord</text>`;
+  $("over").innerHTML=o;
+  $("legend").innerHTML=`<span><i style="background:var(--accent)"></i>Logement${S.we?" libre ce week-end":""}</span>`+(S.we?`<span><i style="background:var(--card);border:2px solid var(--muted)"></i>Pas libre</span>`:"")+
+    Object.entries(CAT).map(([k,v])=>`<span><i style="background:${v};border-radius:3px"></i>${k}</span>`).join("");
+}
+function renderMap(){
+  $("mapLead").textContent=S.we?`Week-end du ${wk(S.we).label} : les points pleins sont libres, avec leur prix. Choisis un logement pour voir les activités reliées par des traits.`:"Choisis un week-end dans le tableau pour voir les prix sur la carte.";
+  drawOverlay();
+}
+function zoom(f){const cx=VB.x+VB.w/2,cy=VB.y+VB.h/2,w=Math.min(772,Math.max(110,VB.w*f)),h=w*750/772;VB={x:cx-w/2,y:cy-h/2,w,h};setVB()}
+let drag=null;
+function initMap(){
+  const m=$("map");
+  m.innerHTML='<g id="base"></g><g id="over"></g>';
+  m.addEventListener("pointerdown",e=>{if(e.target.closest(".pin"))return;drag={x:e.clientX,y:e.clientY,vb:{...VB}};m.setPointerCapture(e.pointerId)});
+  m.addEventListener("pointermove",e=>{if(!drag)return;const r=m.getBoundingClientRect(),k=VB.w/r.width;VB.x=drag.vb.x-(e.clientX-drag.x)*k;VB.y=drag.vb.y-(e.clientY-drag.y)*k;m.setAttribute("viewBox",`${VB.x} ${VB.y} ${VB.w} ${VB.h}`)});
+  const end=()=>{if(drag){drag=null;drawOverlay()}};m.addEventListener("pointerup",end);m.addEventListener("pointercancel",end);
+  m.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.2:1/1.2)},{passive:false});
+  $("zin").onclick=()=>zoom(1/1.5);$("zout").onclick=()=>zoom(1.5);
+  $("zfit").onclick=()=>{const l=lst(S.sel);if(l){const pts=[[PX(l.lon),PY(l.lat)]];Object.values(l.acts).flat().forEach(i=>{const p=i[2]&&POIS[i[2]];if(p)pts.push([PX(p.lon),PY(p.lat)])});fitTo(pts)}else{VB={...FULL};setVB()}};
+  fetch("map.json").then(r=>r.json()).then(j=>{MAP=j;drawBase();render()}).catch(()=>{$("mapinfo").textContent="Le fond de carte n'a pas pu se charger."});
+}
+
+
+function renderBar(){
+  const l=lst(S.sel),w=S.we?wk(S.we):null;
+  $("bar").innerHTML=`<span class="lab">Ton choix</span>`+(w?`<span class="chip">Week-end ${esc(w.label)}<button data-clear="we" aria-label="Retirer le week-end">×</button></span>`:`<span class="chip off">Aucun week-end</span>`)+(l?`<span class="chip">${esc(l.town)}<button data-clear="sel" aria-label="Retirer le logement">×</button></span>`:`<span class="chip off">Aucun logement</span>`);
+}
+function render(){
+  $("n").textContent=S.n;
+  renderBar();renderMatrix();renderCards();renderActs();renderAllActs();renderMap();
+}
+document.addEventListener("click",e=>{
+  const cl=e.target.closest("[data-clear]");
+  if(cl){if(cl.dataset.clear==="we")S.we=null;else S.sel=null;render();return}
+  const w=e.target.closest("[data-we]"),c=e.target.closest("[data-w]"),p=e.target.closest("[data-pick]"),g=e.target.closest("[data-lid]"),q=e.target.closest("[data-poi]");
+  if(w){S.we=S.we===w.dataset.we?null:w.dataset.we;const l=lst(S.sel);if(l&&S.we&&price(l,S.we)===null)S.sel=null;render()}
+  else if(c&&S.sel===c.dataset.l&&S.we===c.dataset.w){S.sel=null;render()}
+  else if(c){S.we=c.dataset.w;S.sel=c.dataset.l;render();$("zfit").click();$("h-l").scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(p&&S.sel===p.dataset.pick){S.sel=null;render()}
+  else if(p){S.sel=p.dataset.pick;render();$("zfit").click();$("h-a").scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(g){const l=lst(g.dataset.lid);
+    if(S.we&&price(l,S.we)===null){$("mapinfo").innerHTML=`<b>${esc(l.name)}</b>, ${esc(l.town)} : pas libre en 2 nuits ce week-end.`;return}
+    if(S.sel===l.id){S.sel=null;render();$("mapinfo").innerHTML=`Logement retiré. Touche un point plein pour en choisir un.`;return}
+    S.sel=l.id;render();$("zfit").click();
+    const pr=S.we?price(l,S.we):null;
+    $("mapinfo").innerHTML=`<b>${esc(l.name)}</b>, ${esc(l.town)}. ${esc(l.rating)}${pr?`, ${eur(pr)} au total`:""}. Route estimée ${roadKm(l)} km de Poitiers. <a href="${link(l)}" target="_blank" rel="noopener">Ouvrir sur Airbnb</a>`}
+  else if(q){const k=POIS[q.dataset.poi],l=lst(S.sel);$("mapinfo").innerHTML=`<b>${esc(k.n)}</b> (${k.cat}). ${esc(k.note)}${l?" "+kmTxt(l,k)+" de "+esc(l.town)+".":""}`}
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pin")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+$("plus").onclick=()=>{S.n=Math.min(8,S.n+1);render()};
+$("minus").onclick=()=>{S.n=Math.max(6,S.n-1);render()};
+function start(d){Object.assign(S,d||{});initMap();render()}
+
+/* Groupe : disponibilités et vote, gardés dans la base partagée */
+(async()=>{
+  const lead=$("gLead");
+  let uid=null,rows=[],mine={name:"",we:{},pick:"",acts:{}},ready=false;
+  const t=setTimeout(()=>{if(!ready)lead.textContent="Les réponses du groupe ne se chargent pas. Vérifie ta connexion et recharge la page."},10000);
+  const CFG=window.EVG_CONFIG||{};
+  if(!CFG.url||!CFG.key){lead.textContent="Le vote n'est pas encore configuré : il manque l'adresse Supabase dans config.js.";return}
+  try{uid=localStorage.getItem("evg-id");if(!uid){uid="u"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("evg-id",uid)}}catch(e){uid="u"+Math.random().toString(36).slice(2)}
+  const H={apikey:CFG.key,"Content-Type":"application/json"};
+  const sym={y:"Oui",m:"Peut-être",n:"Non"};
+  $("gMine").hidden=false;
+  $("gPick").innerHTML='<option value="">Pas encore choisi</option>'+L.map(l=>`<option value="${esc(l.id)}">${esc(l.town)}</option>`).join("");
+  function save(){fetch(CFG.url+"/rest/v1/votes?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:uid,name:mine.name,we:mine.we,pick:mine.pick,acts:mine.acts,updated_at:new Date().toISOString()}])}).then(r=>{if(!r.ok)throw 0}).catch(()=>{lead.textContent="Enregistrement impossible pour le moment : réessaie dans un instant."})}
+  function drawMine(){
+    $("gWeeks").innerHTML=WEEKENDS.map(w=>`<div class="gw"><b>${esc(w.label)}</b><div class="opts">${["y","m","n"].map(k=>`<button class="${k}" data-gw="${w.id}" data-k="${k}" aria-pressed="${mine.we[w.id]===k}">${sym[k]}</button>`).join("")}</div></div>`).join("");
+  }
+  function drawAll(){
+    const ps=rows.filter(r=>r.name||Object.keys(r.we||{}).length||r.pick);
+    const head=`<thead><tr><th>Participant</th>${WEEKENDS.map(w=>`<th>${esc(w.label)}</th>`).join("")}<th>Logement</th></tr></thead>`;
+    const body=ps.map(r=>`<tr><td>${esc(r.name||"Sans prénom")}</td>${WEEKENDS.map(w=>`<td>${r.we&&r.we[w.id]?sym[r.we[w.id]]:"·"}</td>`).join("")}<td>${esc((L.find(l=>l.id===r.pick)||{}).town||"·")}</td></tr>`).join("");
+    const n=ps.length;
+    const tot=`<tr class="tot"><td>Oui / peut-être</td>${WEEKENDS.map(w=>{const y=ps.filter(r=>r.we&&r.we[w.id]==="y").length,m=ps.filter(r=>r.we&&r.we[w.id]==="m").length,no=ps.filter(r=>r.we&&r.we[w.id]==="n").length;const all=n>0&&no===0&&y+m===n;return `<td class="${all?"all":""}">${y} / ${m}${all?" ✓":""}</td>`}).join("")}<td></td></tr>`;
+    $("gTable").innerHTML=n?head+`<tbody>${body}${tot}</tbody>`:"";
+    const c={};ps.forEach(r=>{if(r.pick)c[r.pick]=(c[r.pick]||0)+1});
+    const tx=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([id,v])=>`${(L.find(l=>l.id===id)||{}).town} : ${v}`).join(" · ");
+    $("gPicks").textContent=tx?"Votes logement : "+tx:"";
+    lead.textContent=n?`Quand tu as tout vu, réponds ici. ${n} participant${n>1?"s ont":" a"} répondu. Une case verte avec ✓ veut dire que personne ne dit non à ce week-end.`:"Quand tu as tout vu, réponds ici : ton prénom, tes week-ends possibles et ton logement préféré. Personne n'a encore répondu.";
+  }
+  function apply(data){
+    ready=true;clearTimeout(t);
+    rows=data;
+    const m=rows.find(r=>r.id===uid);
+    if(m&&document.activeElement!==$("gName")){mine={name:m.name||"",we:m.we||{},pick:m.pick||"",acts:m.acts||{}};$("gName").value=mine.name;$("gPick").value=mine.pick;}
+    ACTV.on=true;ACTV.mine=mine.acts||{};ACTV.who={};
+    rows.forEach(r=>Object.keys(r.acts||{}).forEach(k=>{if(r.acts[k])(ACTV.who[k]=ACTV.who[k]||[]).push(r.name||"Sans prénom")}));
+    FAV.on=true;FAV.pick=mine.pick;FAV.count={};rows.forEach(r=>{if(r.pick)FAV.count[r.pick]=(FAV.count[r.pick]||0)+1});
+    renderAllActs();renderCards();drawMine();drawAll();
+  }
+  function load(){fetch(CFG.url+"/rest/v1/votes?select=*&order=updated_at.asc",{headers:H}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(apply).catch(()=>{if(!ready)lead.textContent="Impossible de lire les réponses du groupe."})}
+  load();setInterval(()=>{if(!document.hidden)load()},15000);
+  $("gName").addEventListener("change",e=>{mine.name=e.target.value.trim();save()});
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b||!FAV.on)return;mine.pick=mine.pick===b.dataset.fav?"":b.dataset.fav;$("gPick").value=mine.pick;FAV.pick=mine.pick;save();renderCards()});
+  $("gPick").addEventListener("change",e=>{mine.pick=e.target.value;FAV.pick=mine.pick;save();renderCards()});
+  $("allActs").addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(!b||!ACTV.on)return;const k=b.dataset.like;mine.acts={...mine.acts,[k]:!mine.acts[k]};ACTV.mine=mine.acts;save();renderAllActs()});
+  $("gWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-gw]");if(!b)return;mine.we={...mine.we,[b.dataset.gw]:b.dataset.k};drawMine();save()});
+})();
+try{window.claude?.hot?.snapshot(()=>({we:S.we,n:S.n,sel:S.sel}))}catch(e){}
+try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data)}catch(e){start()}
+</script>
+</body>
+</html>
