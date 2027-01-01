@@ -149,6 +149,10 @@ a.btn{background:transparent;color:var(--accent)}
 .act-group li span.dist{display:inline;color:var(--accent)}
 .dist{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
 .empty{color:var(--muted);font-style:italic}
+.already{margin-top:10px;font-size:14px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font:600 14px var(--font-body);text-decoration:underline;cursor:pointer}
+#alBox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+#alBox select{font:14px var(--font-body);padding:6px 8px;border-radius:8px;border:1px solid var(--muted);background:transparent;color:inherit;max-width:100%}
 footer{font-size:13px;color:var(--muted);max-width:80ch}
 </style>
 <main>
@@ -156,6 +160,15 @@ footer{font-size:13px;color:var(--muted);max-width:80ch}
     <h1>Journée pour Matthieu, juin 2027</h1>
     <p class="lead"><b>Ce week-end, c'est celui de Matthieu.</b> Le but : lui offrir deux jours à 100 % pour lui faire plaisir, à moto, entouré de ses amis, et que ce soit inoubliable pour lui. Tout se décide en pensant d'abord à ce qui lui plaira, et chacun peut avoir quelques concessions à faire (la date, le budget, une activité) pour que ça marche.</p>
     <p class="lead">Du vendredi soir au dimanche, en moto. Choisis un ou plusieurs week-ends pour les comparer, puis un logement : la carte et les activités suivent. Tes réponses se donnent tout en bas.</p>
+    <div class="already" id="already" hidden>
+      <button type="button" class="linkbtn" id="alBtn" aria-expanded="false">Déjà voté ? Retrouve ta réponse</button>
+      <div id="alBox" hidden>
+        <label for="alSel">Qui es-tu ?</label>
+        <select id="alSel"></select>
+        <button type="button" class="like" id="alGo">C'est moi</button>
+        <span id="alMsg" class="sub"></span>
+      </div>
+    </div>
   </header>
   <div class="bar" id="bar" aria-live="polite"></div>
 
@@ -474,9 +487,26 @@ function start(d){document.querySelectorAll('.relev').forEach(e=>e.textContent=R
     ACTV.on=true;ACTV.mine=mine.acts||{};ACTV.who={};
     rows.forEach(r=>Object.keys(r.acts||{}).forEach(k=>{if(r.acts[k])(ACTV.who[k]=ACTV.who[k]||[]).push(r.name||"Sans prénom")}));
     FAV.on=true;FAV.pick=mine.pick;FAV.count={};rows.forEach(r=>picksOf(r.pick).forEach(id=>{FAV.count[id]=(FAV.count[id]||0)+1}));
-    renderAllActs();renderCards();drawMine();drawAll();
+    renderAllActs();renderCards();drawMine();drawAll();drawAlready();
   }
   function load(){fetch(CFG.url+"/rest/v1/votes?select=*&order=updated_at.asc",{headers:H}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(apply).catch(()=>{if(!ready)lead.textContent="Impossible de lire les réponses du groupe."})}
+  function drawAlready(){
+    const sel=$("alSel");if(!sel||sel.dataset.busy)return;
+    const ps=rows.filter(r=>r.name);
+    const cur=sel.value;
+    sel.innerHTML=`<option value="">Choisis ton prénom</option>`+ps.map(r=>`<option value="${esc(r.id)}"${r.id===uid?" selected":""}>${esc(r.name)}</option>`).join("");
+    if(cur&&ps.some(r=>r.id===cur))sel.value=cur;
+    $("already").hidden=!ps.length;
+  }
+  $("alBtn").onclick=()=>{const bx=$("alBox");bx.hidden=!bx.hidden;$("alBtn").setAttribute("aria-expanded",String(!bx.hidden))};
+  $("alGo").onclick=()=>{
+    const id=$("alSel").value;if(!id){$("alMsg").textContent="Choisis d'abord ton prénom dans la liste.";return}
+    uid=id;try{localStorage.setItem("evg-id",uid)}catch(e){}
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    apply(rows);
+    const r=rows.find(x=>x.id===uid);
+    $("alMsg").textContent="C'est bon"+(r&&r.name?", "+r.name:"")+" : tes réponses sont rechargées en bas de page.";
+  };
   load();setInterval(()=>{if(!document.hidden)load()},15000);
   $("gName").addEventListener("change",e=>{mine.name=e.target.value.trim();save()});
   document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b||!FAV.on)return;mine.pick=togglePick(mine.pick,b.dataset.fav);drawMine();FAV.pick=mine.pick;save();renderCards()});
