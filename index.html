@@ -57,6 +57,9 @@ td.lh small{color:var(--muted)}
 .cell.no{color:var(--muted);cursor:default}
 .cell.no:hover{border-color:transparent}
 .cell.min{color:var(--warn)}
+.mobhint{display:none}
+@media (max-width:640px){.tablewrap table{min-width:0}.tablewrap th,.tablewrap td{padding:7px 4px;font-size:12.5px}#matrix td.lh small{display:none}#matrix td.lh b{font-size:13px}#matrix .cell{padding:5px 3px;text-align:center}#matrix .cell b{font-size:12px;white-space:nowrap}#matrix .cell small{white-space:nowrap}#matrix .cell small{font-size:11px}#matrix .cell.no{font-size:12px;text-align:center}#matrix .wkh button{font-size:12.5px}.pp{display:none}.mobhint{display:block!important}#matrix td.lh{width:24%}#matrix td.lh b{font-size:12.5px;hyphens:auto}.tablewrap th,.tablewrap td{padding:7px 2px}}
+
 td.col-on,th.col-on{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
 .mapwrap{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:10px;position:relative}
 #map{width:100%;height:auto;aspect-ratio:772/750;max-height:78vh;display:block;border-radius:8px;background:var(--sea);touch-action:none;cursor:grab}
@@ -166,6 +169,7 @@ footer{font-size:13px;color:var(--muted);max-width:80ch}
     <p class="stepinfo" id="stepinfo"></p>
     <div id="cmp"></div>
     <div class="tablewrap"><table id="matrix"></table></div>
+    <p class="sub mobhint">Gros chiffre : prix total. Petit chiffre dessous : prix par personne.</p>
   </section>
 
   <section class="sec" aria-labelledby="h-m">
@@ -254,7 +258,7 @@ function renderMatrix(){
   const rows=L.map(l=>{
     const cells=WEEKENDS.map(w=>{
       const v=l.d[w.id][0],on=S.sel===l.id&&S.we===w.id,col=isW(w.id)?"col-on":"";
-      if(typeof v==="number")return `<td class="${col}"><button class="cell ${on?"on":""}" data-l="${l.id}" data-w="${w.id}"><b>${eur(v)}</b><small>${eur(Math.round(v/S.n))} par personne</small></button></td>`;
+      if(typeof v==="number")return `<td class="${col}"><button class="cell ${on?"on":""}" data-l="${l.id}" data-w="${w.id}"><b>${eur(v)}</b><small>${eur(Math.round(v/S.n))}<span class="pp"> par personne</span></small></button></td>`;
       const txt={U:"Occupé",M3:"3 nuits minimum","?":"Non lu, à vérifier"}[v];
       return `<td class="${col}"><span class="cell no ${v==="M3"?"min":""}" style="display:block">${txt}</span></td>`;
     }).join("");
