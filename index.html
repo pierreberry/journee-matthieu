@@ -93,6 +93,7 @@ td.col-on,th.col-on{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
 .pill small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .stepinfo{margin:6px 0 10px;font-size:14px;color:var(--muted)}
+.gchecks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.gchk{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;font-size:15px}.gchk input{accent-color:var(--accent)}
 .gname,.gpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .gname input,.gpick select{font:inherit;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .gweeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
@@ -148,7 +149,7 @@ footer{font-size:13px;color:var(--muted);max-width:80ch}
 <main>
   <header>
     <h1>Journée Matthieu, juin 2027</h1>
-    <p class="lead">Vendredi soir, samedi soir, retour dimanche. Le tableau donne le prix de chaque logement pour chaque week-end, relevé sur Airbnb le <span class="relev">30 décembre 2026</span> pour 8 voyageurs. Choisis d'abord un week-end avec les gros boutons, puis un logement libre : la carte, les logements et les activités se mettent à jour.</p>
+    <p class="lead">Vendredi soir, samedi soir, retour dimanche. Le tableau donne le prix de chaque logement pour chaque week-end, relevé sur Airbnb le <span class="relev">1 janvier 2027</span> pour 8 voyageurs. Choisis d'abord un week-end avec les gros boutons, puis un logement libre : la carte, les logements et les activités se mettent à jour.</p>
   </header>
   <div class="bar" id="bar" aria-live="polite"></div>
 
@@ -198,14 +199,14 @@ footer{font-size:13px;color:var(--muted);max-width:80ch}
     <div id="gMine" hidden>
       <div class="gname"><label for="gName">Ton prénom</label><input id="gName" type="text" maxlength="30" autocomplete="off" placeholder="Ex. Pierre"></div>
       <div class="gweeks" id="gWeeks"></div>
-      <div class="gpick"><label for="gPick">Ton logement préféré</label><select id="gPick"></select></div>
+      <div class="gpick" style="display:block"><b>Tes logements préférés</b> <span class="sub">(tu peux en cocher plusieurs)</span><div id="gPick" class="gchecks"></div></div>
     </div>
     <div class="tablewrap"><table id="gTable"></table></div>
     <p class="sub" id="gPicks"></p>
   </section>
 
   <footer>
-    Prix : total Airbnb pour 8 voyageurs et 2 nuits (vendredi et samedi), relevé le <span class="relev">30 décembre 2026</span>, susceptible de changer. Le prix par personne divise ce total par le nombre choisi, à confirmer sur l'annonce. Fonds de carte : limites des communes (données ouvertes, dépôt france-geojson), simplifiées. Distances : à vol d'oiseau, à partir du centre des communes ; la route est plus longue (compte environ 1,3 fois, et le double de temps à moto avec les pauses). Photos des annonces : non disponibles ici, ouvre le lien Airbnb.
+    Prix : total Airbnb pour 8 voyageurs et 2 nuits (vendredi et samedi), relevé le <span class="relev">1 janvier 2027</span>, susceptible de changer. Le prix par personne divise ce total par le nombre choisi, à confirmer sur l'annonce. Fonds de carte : limites des communes (données ouvertes, dépôt france-geojson), simplifiées. Distances : à vol d'oiseau, à partir du centre des communes ; la route est plus longue (compte environ 1,3 fois, et le double de temps à moto avec les pauses). Photos des annonces : non disponibles ici, ouvre le lien Airbnb.
   </footer>
 </main>
 
@@ -260,11 +261,11 @@ function renderMatrix(){
 
 function fiche(l){
   const f=FICHE[l.id]; if(!f)return "";
-  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
-  const row=(k,v)=>`<div class="fr"><b>${k}</b><span>${esc(v)}</span></div>`;
-  const cats=f.cats.map((v,i)=>`<span class="cat"><small>${CATN[i]}</small>${String(v).replace(".",",")}</span>`).join("");
+  const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join("");
+  const row=(k,v)=>v?`<div class="fr"><b>${k}</b><span>${esc(v)}</span></div>`:"";
+  const cats=(f.cats||[]).map((v,i)=>`<span class="cat"><small>${CATN[i]}</small>${String(v).replace(".",",")}</span>`).join("");
   return `<details class="fiche"><summary>Fiche complète</summary>
-   <div class="cats">${cats}</div>
+   ${cats?`<div class="cats">${cats}</div>`:""}
    ${row("Hôte",f.host)}${row("Couchage",f.couchage)}${row("Salles de bain",f.sdb)}${row("Piscine",f.piscine)}${row("Extérieur",f.exterieur)}${row("Intérieur",f.interieur)}${row("Règles",f.regles)}${row("Horaires",f.horaires)}${row("Linge et ménage",f.frais)}${row("Annulation",f.annul)}${row("Isolation",f.isolation)}
    <div class="pc"><div><b class="okc">Points forts</b><ul>${li(f.plus)}</ul></div><div><b class="badc">Points faibles</b><ul>${li(f.moins)}</ul></div></div>
    <div><b>À demander à l'hôte</b><ul>${li(f.questions)}</ul></div></details>`;
@@ -278,7 +279,7 @@ function card(l){
    ${S.wes.length>1?`<div>${S.wes.map(id=>{const v=price(l,id);return v===null?`<div class="sub">${wk(id).label} : pas libre</div>`:`<div class="price" style="margin:2px 0">${wk(id).label} : ${eur(v)}<small> au total · ${eur(Math.round(v/S.n))} par personne</small></div>`}).join("")}</div>`:`<div class="price">${eur(price(l,fw[0]))}<small> au total · ${eur(Math.round(price(l,fw[0])/S.n))} par personne</small></div>`}
    <div class="sub">Annulation gratuite jusqu'au ${esc(c)}. Route estimée ${roadKm(l)} km (${Math.round(km(POITIERS,l))} km à vol d'oiseau).</div>
    <div class="tags">${tags}</div><div style="font-size:14px">${esc(l.beds)}</div><ul>${pts}</ul>${fiche(l)}
-   <div class="btns"><button class="like fav" data-fav="${l.id}" aria-pressed="${FAV.pick===l.id}" ${FAV.on?"":"disabled"}>${FAV.pick===l.id?"Mon préféré ✓":"C'est mon préféré"}${FAV.count[l.id]?" · "+FAV.count[l.id]:""}</button><button class="pick ${S.sel===l.id?"on":""}" data-pick="${l.id}">${S.sel===l.id?"Retirer ce choix":"Choisir ce logement"}</button><a class="btn" href="${link(l)}" target="_blank" rel="noopener">Ouvrir sur Airbnb</a></div></article>`;
+   <div class="btns"><button class="like fav" data-fav="${l.id}" aria-pressed="${FAVS().includes(l.id)}" ${FAV.on?"":"disabled"}>${FAVS().includes(l.id)?"Dans mes préférés ✓":"Ajouter à mes préférés"}${FAV.count[l.id]?" · "+FAV.count[l.id]:""}</button><button class="pick ${S.sel===l.id?"on":""}" data-pick="${l.id}">${S.sel===l.id?"Retirer ce choix":"Choisir ce logement"}</button><a class="btn" href="${link(l)}" target="_blank" rel="noopener">Ouvrir sur Airbnb</a></div></article>`;
 }
 function renderCards(){
   const lead=$("listLead"),box=$("cards");
@@ -293,6 +294,9 @@ function renderCards(){
 
 
 const FAV={on:false,pick:"",count:{}};
+const picksOf=s=>s?String(s).split(",").filter(Boolean):[];
+const FAVS=()=>picksOf(FAV.pick);
+const togglePick=(s,id)=>{const a=picksOf(s);return (a.includes(id)?a.filter(x=>x!==id):[...a,id]).join(",")};
 const ACTV={on:false,mine:{},who:{}};
 function renderAllActs(){
   const cats={};Object.entries(POIS).forEach(([k,p])=>{(cats[p.cat]=cats[p.cat]||[]).push([k,p])});
@@ -416,19 +420,19 @@ function start(d){document.querySelectorAll('.relev').forEach(e=>e.textContent=R
   const H={apikey:CFG.key,"Content-Type":"application/json"};
   const sym={y:"Oui",m:"Peut-être",n:"Non"};
   $("gMine").hidden=false;
-  $("gPick").innerHTML='<option value="">Pas encore choisi</option>'+L.map(l=>`<option value="${esc(l.id)}">${esc(l.town)}</option>`).join("");
   function save(){fetch(CFG.url+"/rest/v1/votes?on_conflict=id",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{id:uid,name:mine.name,we:mine.we,pick:mine.pick,acts:mine.acts,updated_at:new Date().toISOString()}])}).then(r=>{if(!r.ok)throw 0}).catch(()=>{lead.textContent="Enregistrement impossible pour le moment : réessaie dans un instant."})}
   function drawMine(){
+    $("gPick").innerHTML=L.map(l=>`<label class="gchk"><input type="checkbox" data-pk="${esc(l.id)}" ${picksOf(mine.pick).includes(l.id)?"checked":""}> ${esc(l.town)}</label>`).join("");
     $("gWeeks").innerHTML=WEEKENDS.map(w=>`<div class="gw"><b>${esc(w.label)}</b><div class="opts">${["y","m","n"].map(k=>`<button class="${k}" data-gw="${w.id}" data-k="${k}" aria-pressed="${mine.we[w.id]===k}">${sym[k]}</button>`).join("")}</div></div>`).join("");
   }
   function drawAll(){
     const ps=rows.filter(r=>r.name||Object.keys(r.we||{}).length||r.pick);
     const head=`<thead><tr><th>Participant</th>${WEEKENDS.map(w=>`<th>${esc(w.label)}</th>`).join("")}<th>Logement</th></tr></thead>`;
-    const body=ps.map(r=>`<tr><td>${esc(r.name||"Sans prénom")}</td>${WEEKENDS.map(w=>`<td>${r.we&&r.we[w.id]?sym[r.we[w.id]]:"·"}</td>`).join("")}<td>${esc((L.find(l=>l.id===r.pick)||{}).town||"·")}</td></tr>`).join("");
+    const body=ps.map(r=>`<tr><td>${esc(r.name||"Sans prénom")}</td>${WEEKENDS.map(w=>`<td>${r.we&&r.we[w.id]?sym[r.we[w.id]]:"·"}</td>`).join("")}<td>${esc(picksOf(r.pick).map(id=>(L.find(l=>l.id===id)||{}).town).filter(Boolean).join(", ")||"·")}</td></tr>`).join("");
     const n=ps.length;
     const tot=`<tr class="tot"><td>Oui / peut-être</td>${WEEKENDS.map(w=>{const y=ps.filter(r=>r.we&&r.we[w.id]==="y").length,m=ps.filter(r=>r.we&&r.we[w.id]==="m").length,no=ps.filter(r=>r.we&&r.we[w.id]==="n").length;const all=n>0&&no===0&&y+m===n;return `<td class="${all?"all":""}">${y} / ${m}${all?" ✓":""}</td>`}).join("")}<td></td></tr>`;
     $("gTable").innerHTML=n?head+`<tbody>${body}${tot}</tbody>`:"";
-    const c={};ps.forEach(r=>{if(r.pick)c[r.pick]=(c[r.pick]||0)+1});
+    const c={};ps.forEach(r=>picksOf(r.pick).forEach(id=>{c[id]=(c[id]||0)+1}));
     const tx=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([id,v])=>`${(L.find(l=>l.id===id)||{}).town} : ${v}`).join(" · ");
     $("gPicks").textContent=tx?"Votes logement : "+tx:"";
     lead.textContent=n?`Quand tu as tout vu, réponds ici. ${n} participant${n>1?"s ont":" a"} répondu. Une case verte avec ✓ veut dire que personne ne dit non à ce week-end.`:"Quand tu as tout vu, réponds ici : ton prénom, tes week-ends possibles et ton logement préféré. Personne n'a encore répondu.";
@@ -437,17 +441,17 @@ function start(d){document.querySelectorAll('.relev').forEach(e=>e.textContent=R
     ready=true;clearTimeout(t);
     rows=data;
     const m=rows.find(r=>r.id===uid);
-    if(m&&document.activeElement!==$("gName")){mine={name:m.name||"",we:m.we||{},pick:m.pick||"",acts:m.acts||{}};$("gName").value=mine.name;$("gPick").value=mine.pick;}
+    if(m&&document.activeElement!==$("gName")){mine={name:m.name||"",we:m.we||{},pick:m.pick||"",acts:m.acts||{}};$("gName").value=mine.name;}
     ACTV.on=true;ACTV.mine=mine.acts||{};ACTV.who={};
     rows.forEach(r=>Object.keys(r.acts||{}).forEach(k=>{if(r.acts[k])(ACTV.who[k]=ACTV.who[k]||[]).push(r.name||"Sans prénom")}));
-    FAV.on=true;FAV.pick=mine.pick;FAV.count={};rows.forEach(r=>{if(r.pick)FAV.count[r.pick]=(FAV.count[r.pick]||0)+1});
+    FAV.on=true;FAV.pick=mine.pick;FAV.count={};rows.forEach(r=>picksOf(r.pick).forEach(id=>{FAV.count[id]=(FAV.count[id]||0)+1}));
     renderAllActs();renderCards();drawMine();drawAll();
   }
   function load(){fetch(CFG.url+"/rest/v1/votes?select=*&order=updated_at.asc",{headers:H}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(apply).catch(()=>{if(!ready)lead.textContent="Impossible de lire les réponses du groupe."})}
   load();setInterval(()=>{if(!document.hidden)load()},15000);
   $("gName").addEventListener("change",e=>{mine.name=e.target.value.trim();save()});
-  document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b||!FAV.on)return;mine.pick=mine.pick===b.dataset.fav?"":b.dataset.fav;$("gPick").value=mine.pick;FAV.pick=mine.pick;save();renderCards()});
-  $("gPick").addEventListener("change",e=>{mine.pick=e.target.value;FAV.pick=mine.pick;save();renderCards()});
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-fav]");if(!b||!FAV.on)return;mine.pick=togglePick(mine.pick,b.dataset.fav);drawMine();FAV.pick=mine.pick;save();renderCards()});
+  $("gPick").addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.pk;if(!k)return;mine.pick=togglePick(mine.pick,k);FAV.pick=mine.pick;save();renderCards();drawAll()});
   $("allActs").addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(!b||!ACTV.on)return;const k=b.dataset.like;mine.acts={...mine.acts,[k]:!mine.acts[k]};ACTV.mine=mine.acts;save();renderAllActs()});
   $("gWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-gw]");if(!b)return;mine.we={...mine.we,[b.dataset.gw]:b.dataset.k};drawMine();save()});
 })();

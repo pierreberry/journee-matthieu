@@ -46,11 +46,36 @@ const L=[
    "Caviste":[["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
   }},
  {id:"yrieix",name:"L'escapade heureuse",town:"Saint-Yrieix-sur-Charente",lon:0.125,lat:45.681,url:"https://www.airbnb.fr/rooms/1558550059773629388",plan:true,
-  d:{"04":["U"],"11":[466,"10 juin"],"18":[464,"17 juin"],"25":[470,"24 juin"]},
+  d:{"04":["U"],"11":[467,"10 juin"],"18":[465,"17 juin"],"25":[469,"24 juin"]},
   rating:"4,85 (20 avis)",beds:"5 chambres",
   tags:[["Plan B","warn"],["Zone résidentielle près d'Angoulême","bad"],["Piscine non clôturée","warn"]],
   pts:["Terrasse couverte, piscine non chauffée","Pas isolé : voisinage proche","Prix barrés par Airbnb : 509, 521 et 532 € avant promotion"],
-  acts:{"Sur place":[["Terrasse couverte","Repli partiel"]]}}
+  acts:{"Sur place":[["Terrasse couverte","Repli partiel"]]}},
+ {id:"pensol",name:"Gîte pour 10 personnes en Limousin",town:"Pensol",lon:0.822,lat:45.605,url:"https://www.airbnb.fr/rooms/1500777770166431445",
+  d:{"04":[540,"30 mai"],"11":[540,"6 juin"],"18":[540,"13 juin"],"25":[540,"20 juin"]},
+  rating:"5,0 (22 avis)",beds:"4 chambres : 2 lits doubles 140, 1 lit queen 160, 4 lits simples dont 2 superposés",
+  tags:[["Piscine privée chauffée","ok"],["Marié : chambre à lui possible","ok"],["Libre les 4 week-ends","ok"],["Isolement à confirmer","warn"],["Linge en supplément","warn"]],
+  pts:["Piscine privée chauffée de mai au 15 septembre, grande terrasse","Ping-pong, pétanque, fléchettes","540 € quel que soit le week-end, soit 68 € par personne à 8","Chèque de caution et attestation d'assurance demandés à l'arrivée"],
+  acts:{
+   "Sur place":[["Piscine, ping-pong, pétanque, fléchettes","Repli partiel en cas de pluie"]],
+   "Karting":[["Karting de Teyjat","","teyjat"]],
+   "Eau et plein air":[["Étang de Saint-Estèphe","Baignade","stestephe"]],
+   "S'il pleut":[["Grottes de Villars","Visite en intérieur","villars"],["Centre aquatique L'Ovive","Piscine couverte","ovive"]],
+   "Caviste":[["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
+  }},
+ {id:"cole",name:"Gîte 12 pers. avec piscine",town:"Saint-Pierre-de-Côle",lon:0.809,lat:45.38,url:"https://www.airbnb.fr/rooms/1679908689460434174",
+  d:{"04":[721,"21 mai"],"11":[721,"28 mai"],"18":[721,"4 juin"],"25":[721,"11 juin"]},
+  rating:"5,0 (6 avis)",beds:"4 chambres : double + 2 simples, queen + simple, double + simple, queen",
+  tags:[["Piscine privée clôturée","ok"],["Barbecue, cuisine d'été","ok"],["Marié : chambre à lui possible","ok"],["Libre les 4 week-ends","ok"],["Seulement 6 avis","warn"],["Isolement à confirmer","warn"]],
+  pts:["Piscine privée 7×4 m clôturée, terrasse en bois et transats","Terrasse ombragée et cuisine d'été avec barbecue, jardin arboré","721 € quel que soit le week-end, soit 90 € par personne à 8","Plan d'eau de Nantheuil et étangs du parc naturel à proximité"],
+  acts:{
+   "Sur place":[["Piscine et cuisine d'été","Repli partiel en cas de pluie"]],
+   "Karting":[["Karting de Teyjat","","teyjat"]],
+   "Eau et plein air":[["Plan d'eau de Nantheuil et étangs du parc naturel","Baignade selon l'annonce"]],
+   "S'il pleut":[["Château de Bourdeilles","Escape game et réalité virtuelle selon la fiche","bourdeilles"],["Grottes de Villars","Peintures préhistoriques","villars"]],
+   "Caviste":[["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]],
+   "Truffe":[["Truffière La Berlandie, Coulaures","Sur rendez-vous","berlandie"]]
+  }}
 ];
 
 const FICHE={
@@ -109,7 +134,31 @@ const FICHE={
   isolation:"Zone résidentielle près d'Angoulême : voisinage proche, risque pour le bruit des motos.",
   plus:["Le moins cher : 464 à 470 €, soit environ 58 € par personne","Libre trois week-ends sur quatre","Départ à midi, arrivée tardive facile","Plain-pied"],
   moins:["Pas isolé","Piscine non chauffée et non sécurisée","Seulement 2 salles d'eau","Barbecue non confirmé","Caméras extérieures"],
-  questions:["Barbecue disponible ?","Voisins et bruit en soirée","Piscine : température début juin ?"]}
+  questions:["Barbecue disponible ?","Voisins et bruit en soirée","Piscine : température début juin ?"]},
+ pensol:{host:"Elodie, Superhôte depuis 1 an",
+  couchage:"4 chambres à l'étage : 1 lit double 140, 1 lit double 140, 1 lit queen 160 (avec lit bébé), 4 lits simples dont 2 superposés. 10 voyageurs maximum.",
+  sdb:"2 salles de bain",
+  piscine:"Privée, extérieure, chauffée de mai au 15 septembre.",
+  exterieur:"Grande terrasse, table de ping-pong, terrain de pétanque, fléchettes. Barbecue non confirmé dans l'annonce.",
+  regles:"Animaux acceptés. Chèque de caution et attestation d'assurance habitation demandés à l'arrivée.",
+  frais:"Draps et serviettes en supplément, sur demande",
+  annul:"Gratuite jusqu'à 5 jours avant l'arrivée (30 mai pour le 4 juin, 20 juin pour le 25 juin), puis remboursement partiel ou rien",
+  isolation:"Campagne et chemins ruraux d'après l'annonce, voisinage à confirmer.",
+  plus:["540 € quel que soit le week-end, soit 68 € par personne à 8","Piscine privée chauffée","Note de 5,0 sur 22 avis","Libre les 4 week-ends"],
+  moins:["Barbecue non confirmé","Linge en supplément","Caution par chèque et attestation d'assurance","Salle de bain : 2 pour 8"],
+  questions:["Barbecue disponible ?","Voisins proches et bruit de moto le soir ?","Piscine : température début juin ?","Où garer les motos ?"]},
+ cole:{host:"Laura et Maël, hôtes depuis 10 ans",
+  couchage:"4 chambres à l'étage (escalier) : 1 double + 2 simples, 1 queen + 1 simple, 1 double + 1 simple, 1 queen. 12 voyageurs maximum.",
+  sdb:"2 salles de bain dont une avec WC et douche à l'italienne",
+  piscine:"Privée, 7×4 m, clôturée, avec terrasse en bois et transats.",
+  exterieur:"Terrasse ombragée, cuisine d'été avec barbecue, jardin arboré.",
+  regles:"Animaux acceptés. Règlement intérieur à lire sur l'annonce.",
+  frais:"Linge de lit et de toilette en option",
+  annul:"Gratuite jusqu'à 14 jours avant l'arrivée (21 mai pour le 4 juin, 11 juin pour le 25 juin), puis remboursement partiel",
+  isolation:"« Écrin de verdure » d'après l'annonce, voisinage à confirmer.",
+  plus:["Piscine privée clôturée et barbecue dans une cuisine d'été","4 grandes chambres, le marié peut avoir la sienne","Libre les 4 week-ends","Baignade dans les étangs du parc naturel"],
+  moins:["721 € : plus cher que Pensol","Seulement 6 avis (5,0)","Seulement 2 salles de bain pour 8","Linge en option"],
+  questions:["Voisins proches et bruit de moto le soir ?","Règlement intérieur : fêtes, horaires ?","Linge et ménage : prix ?","Où garer les motos ?"]}
 };
 const CATN=["Propreté","Précision","Arrivée","Communication","Emplacement","Qualité-prix"];
 const POIS={
@@ -129,5 +178,5 @@ const TRUFFE=[["Pas de truffe noire en juin","La truffe d'été (mai à août) e
  ["Truffière La Berlandie, Coulaures","Visites toute l'année sur rendez-vous. Cavage surtout en hiver : à appeler pour juin.","berlandie"],
  ["Écomusée de la Truffe, Sorges","Visites guidées avec dégustation de juillet à août seulement.","sorges"],
  ["Cavage d'été à Saint-Cyprien","Mardis et mercredis de juillet-août, en Périgord noir : trop loin et pas en juin."]];
-window.EVG_DATA={WEEKENDS,L,FICHE,CATN,POIS,TRUFFE,RELEVE:"30 décembre 2026"};
+window.EVG_DATA={WEEKENDS,L,FICHE,CATN,POIS,TRUFFE,RELEVE:"1 janvier 2027"};
 })();
