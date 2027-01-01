@@ -1,5 +1,5 @@
 /* Données de l'outil : c'est le seul fichier à modifier pour mettre à jour prix, disponibilités, fiches et activités.
-   d (par logement) : [prix total 8 voyageurs 2 nuits, fin d'annulation gratuite], ou ["U"] occupé, ["M3"] minimum 3 nuits, ["?"] non lu. */
+   eq (équipements : y oui, n non, ? à confirmer) ; d (par logement) : [prix total 8 voyageurs 2 nuits, fin d'annulation gratuite], ou ["U"] occupé, ["M3"] minimum 3 nuits, ["?"] non lu. */
 (function(){
 const WEEKENDS=[
   {id:"04",label:"4 au 6 juin",in:"2027-06-04",out:"2027-06-06"},
@@ -9,7 +9,7 @@ const WEEKENDS=[
 ];
 /* d: prix total 8 voyageurs 2 nuits, ou "U" occupé, "M3" minimum 3 nuits, "?" non lu. Second champ : fin d'annulation gratuite */
 const L=[
- {id:"busserolles",name:"Grande maison de famille avec piscine",town:"Busserolles",lon:0.642,lat:45.678,url:"https://www.airbnb.fr/rooms/42617192",
+ {id:"busserolles",name:"Grande maison de famille avec piscine",town:"Busserolles",lon:0.642,lat:45.678,url:"https://www.airbnb.fr/rooms/42617192",eq:{pool:"Privée, à 400 m de la maison",heat:"?",bbq:"y",iso:"?",marie:"y"},
   d:{"04":["U"],"11":["U"],"18":[633,"19 mai"],"25":[633,"26 mai"]},
   rating:"4,81 (78 avis)",beds:"6 chambres, 6 lits doubles + 2 lits superposés",
   tags:[["Marié : chambre à lui","ok"],["Piscine dans le verger, à 400 m","warn"],["Isolation à confirmer","warn"]],
@@ -21,7 +21,7 @@ const L=[
    "S'il pleut":[["Grottes de Villars","Visite en intérieur","villars"],["Centre aquatique L'Ovive","Piscine couverte, Saint-Martial-de-Valette","ovive"]],
    "Caviste":[["Cavistes à Nontron et alentours","Listés par commune, horaires non vérifiés","nontron"],["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
   }},
- {id:"saint-saud",name:"Maison 4 étoiles indépendante, luxe campagne",town:"Saint-Saud-Lacoussière",lon:0.84,lat:45.533,url:"https://www.airbnb.fr/rooms/1264568362560042880",
+ {id:"saint-saud",name:"Maison 4 étoiles indépendante, luxe campagne",town:"Saint-Saud-Lacoussière",lon:0.84,lat:45.533,url:"https://www.airbnb.fr/rooms/1264568362560042880",eq:{pool:"Privée, couverte, jacuzzi",heat:"y",bbq:"y",iso:"y",marie:"y"},
   d:{"04":[1020,"30 mai"],"11":[1020,"6 juin"],"18":["U"],"25":[1020,"20 juin"]},
   rating:"5,0 (20 avis)",beds:"5 chambres, 3 lits 160 + 2 lits 140, 2 canapés-lits",
   tags:[["Marié : chambre à lui","ok"],["Très isolée : 4 ha de forêt","ok"],["Pas de fêtes ni de soirées","bad"]],
@@ -33,7 +33,7 @@ const L=[
    "S'il pleut":[["Grottes de Villars","","villars","22 min selon l'annonce"],["Coutellerie de Nontron","Visite gratuite","nontron","15 min selon l'annonce"]],
    "Caviste":[["Commerces du village","","","2 km selon l'annonce"],["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
   }},
- {id:"brassac",name:"Ferme et chalet, piscine et sauna",town:"Grand-Brassac",lon:0.487,lat:45.30,url:"https://www.airbnb.fr/rooms/1256501705900055007",
+ {id:"brassac",name:"Ferme et chalet, piscine et sauna",town:"Grand-Brassac",lon:0.487,lat:45.30,url:"https://www.airbnb.fr/rooms/1256501705900055007",eq:{pool:"Privée, sauna",heat:"y",bbq:"y",iso:"y",marie:"y"},
   d:{"04":["U"],"11":["U"],"18":["U"],"25":[747,"26 mai"]},
   rating:"4,8 (20 avis)",beds:"6 chambres : ferme (2 king + 2 chambres lits simples) et chalet",
   tags:[["Marié : chambre à lui","ok"],["Pas de voisins, 10 acres","ok"],["Hôtes sur place","warn"]],
@@ -45,13 +45,13 @@ const L=[
    "S'il pleut":[["Château de Bourdeilles","Escape game et réalité virtuelle selon la fiche","bourdeilles"],["Grottes de Villars","Peintures préhistoriques","villars"]],
    "Caviste":[["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
   }},
- {id:"yrieix",name:"L'escapade heureuse",town:"Saint-Yrieix-sur-Charente",lon:0.125,lat:45.681,url:"https://www.airbnb.fr/rooms/1558550059773629388",plan:true,
+ {id:"yrieix",name:"L'escapade heureuse",town:"Saint-Yrieix-sur-Charente",lon:0.125,lat:45.681,url:"https://www.airbnb.fr/rooms/1558550059773629388",eq:{pool:"Non chauffée, non sécurisée",heat:"n",bbq:"?",iso:"n",marie:"?"},plan:true,
   d:{"04":["U"],"11":[467,"10 juin"],"18":[465,"17 juin"],"25":[469,"24 juin"]},
   rating:"4,85 (20 avis)",beds:"5 chambres",
   tags:[["Plan B","warn"],["Zone résidentielle près d'Angoulême","bad"],["Piscine non clôturée","warn"]],
   pts:["Terrasse couverte, piscine non chauffée","Pas isolé : voisinage proche","Prix barrés par Airbnb : 509, 521 et 532 € avant promotion"],
   acts:{"Sur place":[["Terrasse couverte","Repli partiel"]]}},
- {id:"pensol",name:"Gîte pour 10 personnes en Limousin",town:"Pensol",lon:0.822,lat:45.605,url:"https://www.airbnb.fr/rooms/1500777770166431445",
+ {id:"pensol",name:"Gîte pour 10 personnes en Limousin",town:"Pensol",lon:0.822,lat:45.605,url:"https://www.airbnb.fr/rooms/1500777770166431445",eq:{pool:"Privée",heat:"y",bbq:"?",iso:"?",marie:"y"},
   d:{"04":[540,"30 mai"],"11":[540,"6 juin"],"18":[540,"13 juin"],"25":[540,"20 juin"]},
   rating:"5,0 (22 avis)",beds:"4 chambres : 2 lits doubles 140, 1 lit queen 160, 4 lits simples dont 2 superposés",
   tags:[["Piscine privée chauffée","ok"],["Marié : chambre à lui possible","ok"],["Libre les 4 week-ends","ok"],["Isolement à confirmer","warn"],["Linge en supplément","warn"]],
@@ -63,7 +63,7 @@ const L=[
    "S'il pleut":[["Grottes de Villars","Visite en intérieur","villars"],["Centre aquatique L'Ovive","Piscine couverte","ovive"]],
    "Caviste":[["Cave Julien de Savignac, Brantôme","Dégustation","brantome"]]
   }},
- {id:"cole",name:"Gîte 12 pers. avec piscine",town:"Saint-Pierre-de-Côle",lon:0.809,lat:45.38,url:"https://www.airbnb.fr/rooms/1679908689460434174",
+ {id:"cole",name:"Gîte 12 pers. avec piscine",town:"Saint-Pierre-de-Côle",lon:0.809,lat:45.38,url:"https://www.airbnb.fr/rooms/1679908689460434174",eq:{pool:"Privée, clôturée",heat:"?",bbq:"y",iso:"?",marie:"y"},
   d:{"04":[721,"21 mai"],"11":[721,"28 mai"],"18":[721,"4 juin"],"25":[721,"11 juin"]},
   rating:"5,0 (6 avis)",beds:"4 chambres : double + 2 simples, queen + simple, double + simple, queen",
   tags:[["Piscine privée clôturée","ok"],["Barbecue, cuisine d'été","ok"],["Marié : chambre à lui possible","ok"],["Libre les 4 week-ends","ok"],["Seulement 6 avis","warn"],["Isolement à confirmer","warn"]],

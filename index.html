@@ -89,6 +89,8 @@ td.col-on,th.col-on{background:color-mix(in srgb,var(--accent) 7%,var(--card))}
 .fiche ul{margin:4px 0 0;padding-left:18px}
 .step{display:flex;flex-direction:column;gap:8px;margin:14px 0 6px}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
+.fpill{font:600 14px var(--font-body);padding:7px 12px;border-radius:99px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}.fpill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.eqy{color:#1f7a3f;font-weight:700}.eqn{color:#b3261e;font-weight:700}.eqq{color:#a36a00;font-weight:700}tr.off{opacity:.45}table.eqt{min-width:0}.eqt th,.eqt td{padding:8px 5px;font-size:13px;text-align:center}.eqt th:first-child,.eqt td:first-child{text-align:left}.eqt th{line-height:1.15}.eqt td small{display:block;color:var(--muted);font-size:12px}
 .pill{font:600 15px var(--font-body);padding:10px 16px;border-radius:99px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;text-align:left}
 .pill small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
@@ -179,6 +181,10 @@ footer{font-size:13px;color:var(--muted);max-width:80ch}
 
   <section class="sec" aria-labelledby="h-l">
     <h2 id="h-l">Logements</h2>
+    <div class="flt" id="filters" role="group" aria-label="Filtres"></div>
+    <div class="tablewrap"><table class="eqt" id="eqTable"></table></div>
+    <p class="sub">✓ oui · ✗ non · ? à confirmer auprès de l'hôte. Tous les logements ont une piscine ; la colonne dit si elle est chauffée.</p>
+    <p class="sub" id="eqNone"></p>
     <p class="lead" id="listLead"></p>
     <div class="cards" id="cards"></div>
   </section>
@@ -217,7 +223,7 @@ footer{font-size:13px;color:var(--muted);max-width:80ch}
 const {WEEKENDS,L,FICHE,CATN,POIS,TRUFFE,RELEVE}=window.EVG_DATA;
 const CAT={"Karting":"#c0392b","Visite":"#8a6a2f","S'il pleut":"#2e6f9e","Baignade":"#1f8a8a","Caviste":"#7b3f61","Truffe":"#5a3a22"};
 const POITIERS={lat:46.5802,lon:0.3404};
-const S={we:null,wes:[],sel:null,n:8};
+const S={we:null,wes:[],sel:null,n:8,f:{},all:false,hide:false};
 const isW=id=>S.wes.includes(id);
 const syncW=()=>{S.we=S.wes.length?S.wes[S.wes.length-1]:null};
 const toggleW=id=>{S.wes=isW(id)?S.wes.filter(x=>x!==id):[...S.wes,id].sort();syncW();const l=lst(S.sel);if(l&&S.wes.length&&!S.wes.some(w=>price(l,w)!==null))S.sel=null};
@@ -287,7 +293,7 @@ function renderCards(){
   const lead=$("listLead"),box=$("cards");
   if(!S.wes.length){lead.textContent="Choisis un ou plusieurs week-ends dans l'en-tête du tableau pour voir les logements libres.";box.innerHTML="";return}
   const w={label:S.wes.map(id=>wk(id).label).join(" / ")};
-  const ok=L.filter(l=>minP(l)!==null).sort((a,b)=>(a.plan?1:0)-(b.plan?1:0)||minP(a)-minP(b));
+  const ok=L.filter(l=>minP(l)!==null&&passes(l)).sort((a,b)=>(a.plan?1:0)-(b.plan?1:0)||minP(a)-minP(b));
   const ko=L.filter(l=>minP(l)===null);
   const good=ok.filter(l=>!l.plan).length,pb=ok.length-good;
   lead.textContent=`${w.label} : ${good} logement${good>1?"s":""} isolé${good>1?"s":""} libre${good>1?"s":""}${pb?" et "+pb+" plan"+(pb>1?"s":"")+" B":""}. ${ko.length?(S.wes.length>1?" Pas libres sur aucun de ces week-ends : ":" Pas libres ce week-end : ")+ko.map(l=>l.town).join(", ")+".":""}`;
@@ -385,13 +391,30 @@ function renderBar(){
   const l=lst(S.sel),w=S.we?wk(S.we):null;
   $("bar").innerHTML=`<span class="lab">Ton choix</span>`+(S.wes.length?S.wes.map(id=>`<span class="chip">Week-end ${esc(wk(id).label)}<button data-clear="we" data-id="${id}" aria-label="Retirer le week-end">×</button></span>`).join(""):`<span class="chip off">Aucun week-end</span>`)+(l?`<span class="chip">${esc(l.town)}<button data-clear="sel" aria-label="Retirer le logement">×</button></span>`:`<span class="chip off">Aucun logement</span>`);
 }
+const EQF=[["bbq","Barbecue"],["heat","Piscine chauffée"],["iso","Isolé"],["marie","Chambre pour le marié"]];
+const okEq=l=>EQF.every(([k])=>!S.f[k]||(l.eq&&l.eq[k]==="y"));
+const freeAll=l=>S.wes.every(w=>price(l,w)!==null);
+const passes=l=>okEq(l)&&(!S.all||S.wes.length<2||freeAll(l));
+const sy=v=>v==="y"?'<span class="eqy" title="Oui">✓</span>':v==="n"?'<span class="eqn" title="Non">✗</span>':'<span class="eqq" title="À confirmer">?</span>';
+function renderEq(){
+  const box=$("filters");if(!box)return;
+  const btn=(k,t,on)=>`<button class="fpill" data-f="${k}" aria-pressed="${!!on}">${t}</button>`;
+  box.innerHTML=EQF.map(([k,t])=>btn(k,t,S.f[k])).join("")+(S.wes.length>1?btn("all","Libre sur tous mes week-ends",S.all):"")+(S.wes.length?btn("hide","Masquer les non libres",S.hide):"");
+  const rows=L.filter(passes).filter(l=>!S.hide||!S.wes.length||minP(l)!==null).sort((a,b)=>(a.plan?1:0)-(b.plan?1:0)||(minP(a)??1e9)-(minP(b)??1e9));
+  const head=`<thead><tr><th>Logement</th><th>Piscine chauffée</th><th>Barbecue</th><th>Isolé</th><th>Marié seul</th><th>Prix</th></tr></thead>`;
+  const body=rows.map(l=>{const e=l.eq||{},m=S.wes.length?minP(l):null,off=S.wes.length&&m===null;
+    return `<tr class="${off?"off":""}"><td class="lh"><b>${esc(l.town)}${l.plan?" (plan B)":""}</b></td><td title="${esc(e.pool||"")}">${sy(e.heat)}</td><td>${sy(e.bbq)}</td><td>${sy(e.iso)}</td><td>${sy(e.marie)}</td><td>${!S.wes.length?"…":off?"Pas libre":(S.wes.length>1?"dès ":"")+eur(m)}</td></tr>`}).join("");
+  $("eqTable").innerHTML=rows.length?head+`<tbody>${body}</tbody>`:"";
+  $("eqNone").textContent=rows.length?"":"Aucun logement ne correspond à ces filtres. Enlève un filtre pour en voir.";
+}
 function render(){
   $("n").textContent=S.n;
-  renderBar();renderMatrix();renderCards();renderActs();renderAllActs();renderMap();
+  renderBar();renderMatrix();renderEq();renderCards();renderActs();renderAllActs();renderMap();
 }
 document.addEventListener("click",e=>{
   const cl=e.target.closest("[data-clear]");
   if(cl){if(cl.dataset.clear==="we")toggleW(cl.dataset.id);else S.sel=null;render();return}
+  const fb=e.target.closest("[data-f]");if(fb){const k=fb.dataset.f;if(k==="all")S.all=!S.all;else if(k==="hide")S.hide=!S.hide;else S.f[k]=!S.f[k];render();return}
   const w=e.target.closest("[data-we]"),c=e.target.closest("[data-w]"),p=e.target.closest("[data-pick]"),g=e.target.closest("[data-lid]"),q=e.target.closest("[data-poi]");
   if(w){toggleW(w.dataset.we);render()}
   else if(c&&S.sel===c.dataset.l&&S.we===c.dataset.w){S.sel=null;render()}
