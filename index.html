@@ -159,6 +159,7 @@ footer{font-size:13px;color:var(--muted);max-width:80ch}
       <span>pour le prix par personne</span></div>
     <div class="step"><b>1. Choisis ton week-end</b><div class="pills" id="pills"></div></div>
     <p class="stepinfo" id="stepinfo"></p>
+    <div id="cmp"></div>
     <div class="tablewrap"><table id="matrix"></table></div>
   </section>
 
@@ -339,7 +340,11 @@ const TRUFFE=[["Pas de truffe noire en juin","La truffe d'été (mai à août) e
  ["Écomusée de la Truffe, Sorges","Visites guidées avec dégustation de juillet à août seulement.","sorges"],
  ["Cavage d'été à Saint-Cyprien","Mardis et mercredis de juillet-août, en Périgord noir : trop loin et pas en juin."]];
 const POITIERS={lat:46.5802,lon:0.3404};
-const S={we:null,sel:null,n:8};
+const S={we:null,wes:[],sel:null,n:8};
+const isW=id=>S.wes.includes(id);
+const syncW=()=>{S.we=S.wes.length?S.wes[S.wes.length-1]:null};
+const toggleW=id=>{S.wes=isW(id)?S.wes.filter(x=>x!==id):[...S.wes,id].sort();syncW();const l=lst(S.sel);if(l&&S.wes.length&&!S.wes.some(w=>price(l,w)!==null))S.sel=null};
+const minP=l=>{const v=S.wes.map(w=>price(l,w)).filter(x=>x!==null);return v.length?Math.min(...v):null};
 const $=i=>document.getElementById(i);
 const eur=v=>v.toLocaleString("fr-FR")+" €";
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -349,22 +354,32 @@ const LAT1=45.80,LON0=0.05,KK=1000,CS=Math.cos(45.4*Math.PI/180);
 const PX=lon=>(lon-LON0)*CS*KK, PY=lat=>(LAT1-lat)*KK;
 const lst=id=>L.find(x=>x.id===id), wk=id=>WEEKENDS.find(x=>x.id===id);
 const price=(l,w)=>{const v=l.d[w][0];return typeof v==="number"?v:null};
-const link=l=>{const w=wk(S.we);return l.url+(w?`?check_in=${w.in}&check_out=${w.out}&adults=${S.n}`:"")};
+const link=l=>{const w=wk(S.wes.find(id=>price(l,id)!==null)||S.we);return l.url+(w?`?check_in=${w.in}&check_out=${w.out}&adults=${S.n}`:"")};
 const roadKm=l=>Math.round(km(POITIERS,l)*1.3);
 
+function renderCmp(){
+  const box=$("cmp");if(!box)return;
+  if(S.wes.length<2){box.innerHTML="";return}
+  const rows=L.filter(l=>S.wes.some(w=>price(l,w)!==null)).sort((a,b)=>(a.plan?1:0)-(b.plan?1:0)||minP(a)-minP(b));
+  let best=null;rows.forEach(l=>S.wes.forEach(w=>{const v=price(l,w);if(v!==null&&(!best||v<best.v))best={l,w,v}}));
+  const head=`<tr><th>Logement</th>${S.wes.map(id=>`<th>${wk(id).label}</th>`).join("")}</tr>`;
+  const body=rows.map(l=>{const m=minP(l),fr=S.wes.map(id=>price(l,id)).filter(x=>x!==null),diff=fr.length>1&&Math.max(...fr)!==m;return `<tr><td class="lh"><b>${esc(l.town)}${l.plan?" (plan B)":""}</b></td>${S.wes.map(id=>{const v=price(l,id);return v===null?`<td><span class="cell no" style="display:block">Pas libre</span></td>`:`<td><button class="cell ${S.sel===l.id&&S.we===id?"on":""}" data-l="${l.id}" data-w="${id}" style="${v===m&&diff?"border-color:var(--accent);border-width:2px":""}"><b>${eur(v)}</b><small>${eur(Math.round(v/S.n))} par personne${v===m&&diff?" · le moins cher":""}</small></button></td>`}).join("")}</tr>`}).join("");
+  box.innerHTML=`<h3 style="margin:18px 0 6px;font-size:17px">Comparatif des week-ends choisis</h3><div class="tablewrap"><table>${head}${body}</table></div>`+(best?`<p class="stepinfo">Le moins cher : ${esc(best.l.town)}, ${wk(best.w).label}, ${eur(best.v)} au total (${eur(Math.round(best.v/S.n))} par personne pour ${S.n}).</p>`:"");
+}
 function renderMatrix(){
-  const head=`<thead><tr><th>Logement</th>${WEEKENDS.map(w=>`<th class="wkh ${S.we===w.id?"col-on":""}"><button data-we="${w.id}" aria-pressed="${S.we===w.id}">${w.label}</button></th>`).join("")}</tr></thead>`;
+  const head=`<thead><tr><th>Logement</th>${WEEKENDS.map(w=>`<th class="wkh ${isW(w.id)?"col-on":""}"><button data-we="${w.id}" aria-pressed="${isW(w.id)}">${w.label}</button></th>`).join("")}</tr></thead>`;
   const rows=L.map(l=>{
     const cells=WEEKENDS.map(w=>{
-      const v=l.d[w.id][0],on=S.sel===l.id&&S.we===w.id,col=S.we===w.id?"col-on":"";
+      const v=l.d[w.id][0],on=S.sel===l.id&&S.we===w.id,col=isW(w.id)?"col-on":"";
       if(typeof v==="number")return `<td class="${col}"><button class="cell ${on?"on":""}" data-l="${l.id}" data-w="${w.id}"><b>${eur(v)}</b><small>${eur(Math.round(v/S.n))} par personne</small></button></td>`;
       const txt={U:"Occupé",M3:"3 nuits minimum","?":"Non lu, à vérifier"}[v];
       return `<td class="${col}"><span class="cell no ${v==="M3"?"min":""}" style="display:block">${txt}</span></td>`;
     }).join("");
     return `<tr><td class="lh"><b>${esc(l.town)}${l.plan?" (plan B)":""}</b><small>${esc(l.name)}<br>${esc(l.rating)} · route estimée ${roadKm(l)} km de Poitiers</small></td>${cells}</tr>`}).join("");
-  $("pills").innerHTML=WEEKENDS.map(w=>{const nf=L.filter(l=>price(l,w.id)!==null).length;return `<button class="pill" data-we="${w.id}" aria-pressed="${S.we===w.id}">${w.label}<small>${nf} logement${nf>1?"s":""} libre${nf>1?"s":""}</small></button>`}).join("");
+  $("pills").innerHTML=WEEKENDS.map(w=>{const nf=L.filter(l=>price(l,w.id)!==null).length;return `<button class="pill" data-we="${w.id}" aria-pressed="${isW(w.id)}">${w.label}<small>${nf} logement${nf>1?"s":""} libre${nf>1?"s":""}</small></button>`}).join("");
   const sl=lst(S.sel);
-  $("stepinfo").textContent=!S.we?"Aucun week-end choisi : touche un des boutons ci-dessus.":(sl&&price(sl,S.we)!==null?`Week-end du ${wk(S.we).label}, logement choisi : ${sl.town}. Descends pour voir la carte, la fiche et les activités.`:`Week-end du ${wk(S.we).label}. 2. Maintenant touche un prix dans la colonne en couleur (ou un point plein sur la carte) pour choisir ton logement.`);
+  $("stepinfo").textContent=!S.wes.length?"Aucun week-end choisi : touche un ou plusieurs boutons ci-dessus pour comparer.":(S.wes.length>1?`${S.wes.length} week-ends choisis pour comparer : ${S.wes.map(id=>wk(id).label).join(", ")}. Le comparatif est juste en dessous. Touche un prix pour choisir un logement.`:(sl&&price(sl,S.we)!==null?`Week-end du ${wk(S.we).label}, logement choisi : ${sl.town}. Descends pour voir la carte, la fiche et les activités. Tu peux ajouter un autre week-end pour comparer.`:`Week-end du ${wk(S.we).label}. Tu peux en ajouter d'autres pour comparer, puis touche un prix (ou un point plein sur la carte) pour choisir ton logement.`));
+  renderCmp();
   $("matrix").innerHTML=head+`<tbody>${rows}</tbody>`;
 }
 
@@ -381,24 +396,24 @@ function fiche(l){
    <div><b>À demander à l'hôte</b><ul>${li(f.questions)}</ul></div></details>`;
 }
 function card(l){
-  const p=price(l,S.we),c=l.d[S.we][1];
+  const fw=S.wes.filter(id=>price(l,id)!==null),c=l.d[fw[0]][1];
   const tags=l.tags.map(t=>`<span class="tag ${t[1]}">${esc(t[0])}</span>`).join("");
   const pts=l.pts.map(x=>`<li>${esc(x)}</li>`).join("");
   return `<article class="card ${S.sel===l.id?"sel":""}">
    <div><h3>${esc(l.name)}</h3><div class="sub">${esc(l.town)} · ${esc(l.rating)}</div></div>
-   <div class="price">${eur(p)}<small> au total · ${eur(Math.round(p/S.n))} par personne</small></div>
+   ${S.wes.length>1?`<div>${S.wes.map(id=>{const v=price(l,id);return v===null?`<div class="sub">${wk(id).label} : pas libre</div>`:`<div class="price" style="margin:2px 0">${wk(id).label} : ${eur(v)}<small> au total · ${eur(Math.round(v/S.n))} par personne</small></div>`}).join("")}</div>`:`<div class="price">${eur(price(l,fw[0]))}<small> au total · ${eur(Math.round(price(l,fw[0])/S.n))} par personne</small></div>`}
    <div class="sub">Annulation gratuite jusqu'au ${esc(c)}. Route estimée ${roadKm(l)} km (${Math.round(km(POITIERS,l))} km à vol d'oiseau).</div>
    <div class="tags">${tags}</div><div style="font-size:14px">${esc(l.beds)}</div><ul>${pts}</ul>${fiche(l)}
    <div class="btns"><button class="like fav" data-fav="${l.id}" aria-pressed="${FAV.pick===l.id}" ${FAV.on?"":"disabled"}>${FAV.pick===l.id?"Mon préféré ✓":"C'est mon préféré"}${FAV.count[l.id]?" · "+FAV.count[l.id]:""}</button><button class="pick ${S.sel===l.id?"on":""}" data-pick="${l.id}">${S.sel===l.id?"Retirer ce choix":"Choisir ce logement"}</button><a class="btn" href="${link(l)}" target="_blank" rel="noopener">Ouvrir sur Airbnb</a></div></article>`;
 }
 function renderCards(){
   const lead=$("listLead"),box=$("cards");
-  if(!S.we){lead.textContent="Choisis un week-end dans l'en-tête du tableau pour voir les logements libres.";box.innerHTML="";return}
-  const w=wk(S.we);
-  const ok=L.filter(l=>price(l,S.we)!==null).sort((a,b)=>(a.plan?1:0)-(b.plan?1:0)||price(a,S.we)-price(b,S.we));
-  const ko=L.filter(l=>price(l,S.we)===null);
+  if(!S.wes.length){lead.textContent="Choisis un ou plusieurs week-ends dans l'en-tête du tableau pour voir les logements libres.";box.innerHTML="";return}
+  const w={label:S.wes.map(id=>wk(id).label).join(" / ")};
+  const ok=L.filter(l=>minP(l)!==null).sort((a,b)=>(a.plan?1:0)-(b.plan?1:0)||minP(a)-minP(b));
+  const ko=L.filter(l=>minP(l)===null);
   const good=ok.filter(l=>!l.plan).length,pb=ok.length-good;
-  lead.textContent=`${w.label} : ${good} logement${good>1?"s":""} isolé${good>1?"s":""} libre${good>1?"s":""}${pb?" et "+pb+" plan"+(pb>1?"s":"")+" B":""}. Pas libres en 2 nuits : ${ko.map(l=>l.town).join(", ")||"aucun"}.`;
+  lead.textContent=`${w.label} : ${good} logement${good>1?"s":""} isolé${good>1?"s":""} libre${good>1?"s":""}${pb?" et "+pb+" plan"+(pb>1?"s":"")+" B":""}. ${ko.length?(S.wes.length>1?" Pas libres sur aucun de ces week-ends : ":" Pas libres ce week-end : ")+ko.map(l=>l.town).join(", ")+".":""}`;
   box.innerHTML=ok.map(card).join("");
 }
 
@@ -456,19 +471,19 @@ function drawOverlay(){
   if(sel)linked.forEach(k=>{const p=POIS[k];if(p.always)return;o+=`<line x1="${PX(sel.lon)}" y1="${PY(sel.lat)}" x2="${PX(p.lon)}" y2="${PY(p.lat)}" stroke="${CAT[p.cat]}" stroke-width="${1.6*u}" stroke-dasharray="${6*u} ${5*u}" opacity=".6"/>`});
   keys.forEach(k=>{const p=POIS[k],x=PX(p.lon),y=PY(p.lat),s=7*u;
     o+=`<g class="pin" data-poi="${k}" tabindex="0" role="button" aria-label="${esc(p.n)}"><rect x="${x-s}" y="${y-s}" width="${2*s}" height="${2*s}" rx="${2*u}" fill="${CAT[p.cat]}" stroke="var(--card)" stroke-width="${1.5*u}"/><text x="${x+11*u}" y="${y+4*u}" style="font-size:${fs}px">${esc(p.n.split(",")[0])}</text></g>`});
-  L.forEach(l=>{const x=PX(l.lon),y=PY(l.lat),isSel=S.sel===l.id,pr=S.we?price(l,S.we):null;
-    const free=S.we?pr!==null:true;
+  L.forEach(l=>{const x=PX(l.lon),y=PY(l.lat),isSel=S.sel===l.id,pr=S.wes.length?minP(l):null;
+    const free=S.wes.length?pr!==null:true;
     o+=`<g class="pin" data-lid="${l.id}" tabindex="0" role="button" aria-label="${esc(l.name+", "+l.town)}">`+
       (isSel?`<circle cx="${x}" cy="${y}" r="${21*u}" fill="none" stroke="var(--accent)" stroke-width="${3*u}"/>`:"")+
       `<circle cx="${x}" cy="${y}" r="${11*u}" fill="${free?"var(--accent)":"var(--card)"}" stroke="${free?"var(--card)":"var(--muted)"}" stroke-width="${2.5*u}"/>`+
-      `<text x="${x+16*u}" y="${y-9*u}" style="font-size:${13*u}px">${esc(l.town)}${S.we&&pr!==null?" · "+eur(pr):""}</text></g>`});
+      `<text x="${x+16*u}" y="${y-9*u}" style="font-size:${13*u}px">${esc(l.town)}${S.wes.length&&pr!==null?" · "+(S.wes.length>1?"dès ":"")+eur(pr):""}</text></g>`});
   o+=`<text x="${VB.x+VB.w/2}" y="${VB.y+18*u}" text-anchor="middle" style="font-size:${fs}px">↑ Poitiers, environ ${Math.round(km(POITIERS,{lat:45.55,lon:0.34}))} km plus au nord</text>`;
   $("over").innerHTML=o;
-  $("legend").innerHTML=`<span><i style="background:var(--accent)"></i>Logement${S.we?" libre ce week-end":""}</span>`+(S.we?`<span><i style="background:var(--card);border:2px solid var(--muted)"></i>Pas libre</span>`:"")+
+  $("legend").innerHTML=`<span><i style="background:var(--accent)"></i>Logement${S.wes.length?(S.wes.length>1?" libre sur au moins un week-end choisi":" libre ce week-end"):""}</span>`+(S.wes.length?`<span><i style="background:var(--card);border:2px solid var(--muted)"></i>Pas libre</span>`:"")+
     Object.entries(CAT).map(([k,v])=>`<span><i style="background:${v};border-radius:3px"></i>${k}</span>`).join("");
 }
 function renderMap(){
-  $("mapLead").textContent=S.we?`Week-end du ${wk(S.we).label} : les points pleins sont libres, avec leur prix. Choisis un logement pour voir les activités reliées par des traits.`:"Choisis un week-end dans le tableau pour voir les prix sur la carte.";
+  $("mapLead").textContent=S.wes.length?`${S.wes.length>1?"Week-ends "+S.wes.map(id=>wk(id).label).join(", ")+" : prix le plus bas affiché":"Week-end du "+wk(S.we).label}. Les points pleins sont libres. Choisis un logement pour voir les activités reliées par des traits.`:"Choisis un week-end dans le tableau pour voir les prix sur la carte.";
   drawOverlay();
 }
 function zoom(f){const cx=VB.x+VB.w/2,cy=VB.y+VB.h/2,w=Math.min(772,Math.max(110,VB.w*f)),h=w*750/772;VB={x:cx-w/2,y:cy-h/2,w,h};setVB()}
@@ -488,7 +503,7 @@ function initMap(){
 
 function renderBar(){
   const l=lst(S.sel),w=S.we?wk(S.we):null;
-  $("bar").innerHTML=`<span class="lab">Ton choix</span>`+(w?`<span class="chip">Week-end ${esc(w.label)}<button data-clear="we" aria-label="Retirer le week-end">×</button></span>`:`<span class="chip off">Aucun week-end</span>`)+(l?`<span class="chip">${esc(l.town)}<button data-clear="sel" aria-label="Retirer le logement">×</button></span>`:`<span class="chip off">Aucun logement</span>`);
+  $("bar").innerHTML=`<span class="lab">Ton choix</span>`+(S.wes.length?S.wes.map(id=>`<span class="chip">Week-end ${esc(wk(id).label)}<button data-clear="we" data-id="${id}" aria-label="Retirer le week-end">×</button></span>`).join(""):`<span class="chip off">Aucun week-end</span>`)+(l?`<span class="chip">${esc(l.town)}<button data-clear="sel" aria-label="Retirer le logement">×</button></span>`:`<span class="chip off">Aucun logement</span>`);
 }
 function render(){
   $("n").textContent=S.n;
@@ -496,25 +511,25 @@ function render(){
 }
 document.addEventListener("click",e=>{
   const cl=e.target.closest("[data-clear]");
-  if(cl){if(cl.dataset.clear==="we")S.we=null;else S.sel=null;render();return}
+  if(cl){if(cl.dataset.clear==="we")toggleW(cl.dataset.id);else S.sel=null;render();return}
   const w=e.target.closest("[data-we]"),c=e.target.closest("[data-w]"),p=e.target.closest("[data-pick]"),g=e.target.closest("[data-lid]"),q=e.target.closest("[data-poi]");
-  if(w){S.we=S.we===w.dataset.we?null:w.dataset.we;const l=lst(S.sel);if(l&&S.we&&price(l,S.we)===null)S.sel=null;render()}
+  if(w){toggleW(w.dataset.we);render()}
   else if(c&&S.sel===c.dataset.l&&S.we===c.dataset.w){S.sel=null;render()}
-  else if(c){S.we=c.dataset.w;S.sel=c.dataset.l;render();$("zfit").click();$("h-l").scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(c){if(!isW(c.dataset.w)){S.wes=[...S.wes,c.dataset.w].sort()}S.we=c.dataset.w;S.sel=c.dataset.l;render();$("zfit").click();$("h-l").scrollIntoView({behavior:"smooth",block:"start"})}
   else if(p&&S.sel===p.dataset.pick){S.sel=null;render()}
   else if(p){S.sel=p.dataset.pick;render();$("zfit").click();$("h-a").scrollIntoView({behavior:"smooth",block:"start"})}
   else if(g){const l=lst(g.dataset.lid);
-    if(S.we&&price(l,S.we)===null){$("mapinfo").innerHTML=`<b>${esc(l.name)}</b>, ${esc(l.town)} : pas libre en 2 nuits ce week-end.`;return}
+    if(S.wes.length&&minP(l)===null){$("mapinfo").innerHTML=`<b>${esc(l.name)}</b>, ${esc(l.town)} : pas libre en 2 nuits sur le week-end choisi.`;return}
     if(S.sel===l.id){S.sel=null;render();$("mapinfo").innerHTML=`Logement retiré. Touche un point plein pour en choisir un.`;return}
     S.sel=l.id;render();$("zfit").click();
-    const pr=S.we?price(l,S.we):null;
+    const pr=S.wes.length?minP(l):null;
     $("mapinfo").innerHTML=`<b>${esc(l.name)}</b>, ${esc(l.town)}. ${esc(l.rating)}${pr?`, ${eur(pr)} au total`:""}. Route estimée ${roadKm(l)} km de Poitiers. <a href="${link(l)}" target="_blank" rel="noopener">Ouvrir sur Airbnb</a>`}
   else if(q){const k=POIS[q.dataset.poi],l=lst(S.sel);$("mapinfo").innerHTML=`<b>${esc(k.n)}</b> (${k.cat}). ${esc(k.note)}${l?" "+kmTxt(l,k)+" de "+esc(l.town)+".":""}`}
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pin")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 $("plus").onclick=()=>{S.n=Math.min(8,S.n+1);render()};
 $("minus").onclick=()=>{S.n=Math.max(6,S.n-1);render()};
-function start(d){Object.assign(S,d||{});initMap();render()}
+function start(d){Object.assign(S,d||{});if(!S.wes.length&&S.we)S.wes=[S.we];initMap();render()}
 
 /* Groupe : disponibilités et vote, gardés dans la base partagée */
 (async()=>{
@@ -562,7 +577,7 @@ function start(d){Object.assign(S,d||{});initMap();render()}
   $("allActs").addEventListener("click",e=>{const b=e.target.closest("[data-like]");if(!b||!ACTV.on)return;const k=b.dataset.like;mine.acts={...mine.acts,[k]:!mine.acts[k]};ACTV.mine=mine.acts;save();renderAllActs()});
   $("gWeeks").addEventListener("click",e=>{const b=e.target.closest("[data-gw]");if(!b)return;mine.we={...mine.we,[b.dataset.gw]:b.dataset.k};drawMine();save()});
 })();
-try{window.claude?.hot?.snapshot(()=>({we:S.we,n:S.n,sel:S.sel}))}catch(e){}
+try{window.claude?.hot?.snapshot(()=>({we:S.we,wes:S.wes,n:S.n,sel:S.sel}))}catch(e){}
 try{window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data)}catch(e){start()}
 </script>
 </body>
